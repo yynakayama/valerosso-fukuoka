@@ -11,13 +11,6 @@
     align-items: center;
 }
 
-/* インスタグラム埋め込みラッパー */
-.instagram-wrapper {
-    max-width: 540px;
-    width: 100%;
-    margin: 0 auto;
-}
-
 /* インスタグラム埋め込み内のblockquote要素 */
 .instagram-embed blockquote {
     margin: 0 auto;
@@ -78,29 +71,6 @@
     color: #E4405F;
     font-weight: bold;
     font-style: italic;
-}
-
-/* インスタグラム埋め込みエラー */
-.instagram-embed-error {
-    background-color: #fff3cd;
-    border: 1px solid #ffeaa7;
-    border-radius: 4px;
-    padding: 15px;
-    margin: 15px 0;
-    text-align: center;
-}
-
-.instagram-embed-error p {
-    margin: 0;
-    color: #856404;
-    font-weight: bold;
-}
-
-.error-detail {
-    font-size: 0.8em;
-    font-weight: normal;
-    margin-top: 5px;
-    color: #6c757d;
 }
 
 /* 読み込み中表示 */
@@ -165,47 +135,50 @@
     }
 }
 
-/* プレビュー用のインスタグラム表示 */
-.instagram-preview {
-    margin: 15px 0; /* 上下に余白 */
-    padding: 10px; /* 内側に余白 */
-    background-color: #f0f0f0; /* 背景色を少し濃いグレーに */
-    border-left: 4px solid #E4405F; /* インスタグラムブランドカラーの左ボーダー */
-    border-radius: 4px; /* 角を少し丸く */
+/* お知らせ一覧のグリッド（ホームの「最新お知らせ」と同じ段組み）
+   スマホ1列 / タブレット2列 / PC3列 */
+.news-container {
+    display: grid;
+    /* minmax(0, 1fr): 長いURLなどが入っても列の幅が崩れないようにする */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
 }
 
-/* インスタグラム投稿があることを示すノート */
-.instagram-note {
-    margin: 0 0 10px 0; /* 下部のみ余白 */
-    font-size: 0.9em; /* フォントサイズを少し小さく */
-    color: #E4405F; /* インスタグラムブランドカラー */
-    font-weight: bold; /* 太字 */
+@media (min-width: 768px) {
+    .news-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
-/* ホームページでのインスタグラム埋め込みプレビュー */
-.instagram-embed-preview {
-    max-height: 400px; /* 最大高さを制限 */
-    overflow: hidden; /* はみ出た部分を隠す */
-    border-radius: 4px; /* 角を丸く */
-    position: relative; /* 相対位置指定 */
+@media (min-width: 1024px) {
+    .news-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
-.instagram-embed-preview .instagram-wrapper {
-    transform: scale(0.8); /* 少し縮小して表示 */
-    transform-origin: top center; /* 変形の基準点を上部中央に */
-}
-
-.instagram-embed-preview blockquote {
-    margin: 0 auto !important; /* 中央揃え（重要） */
+/* 読み込み中・0件・エラーの表示は段組みせず全幅で */
+.news-container > .loading,
+.news-container > .no-news,
+.news-container > .error-message {
+    grid-column: 1 / -1;
 }
 
 /* ニュースカードのスタイル */
 .news-card {
-    background: #f0f0f0; /* 背景色を少し濃いグレーに */
+    /* 見出し行と本文行の2行を親グリッドと共有し、同じ段のカードで見出しの高さを揃える
+       （タイトルの行数が違っても埋め込みの上端が揃う） */
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    background: #fff;
     border: 1px solid #ddd; /* 薄いグレーのボーダー */
     border-radius: 8px; /* 角を丸く */
-    margin-bottom: 30px; /* 下部に余白 */
     padding: 20px; /* 内側に余白 */
+    overflow-wrap: anywhere; /* 長いURLもカード内で折り返す */
     box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* 影を追加 */
     transition: box-shadow 0.3s ease; /* 影の変化をアニメーション */
 }
@@ -224,7 +197,7 @@
 .news-title {
     color: #0c0675; /* 紺色に設定 */
     margin-bottom: 10px; /* 下部に余白 */
-    font-size: 1.4em; /* フォントサイズを大きく */
+    font-size: 1.2rem; /* 3列のカードに収まる大きさ */
     line-height: 1.4; /* 行間を設定 */
 }
 

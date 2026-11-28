@@ -74,22 +74,6 @@
     align-items: stretch; /* グリッドアイテムの高さを統一 */
 }
 
-
-
-
-
-/* インスタグラム埋め込み投稿のスタイル調整 */
-.news-instagram-embed {
-    margin: 0;
-    max-width: 100%;
-    overflow: hidden;
-}
-
-/* インスタグラム埋め込みのレスポンシブ対応 */
-.news-instagram-embed iframe {
-    max-width: 100% !important;
-}
-
 /* お知らせがない場合のスタイル */
 .no-news {
     text-align: center;
@@ -162,18 +146,6 @@
 .news-preview-footer {
     padding: 0 20px 20px 20px;
     margin-top: auto;
-}
-
-.read-more-link {
-    color: #0611e3;
-    text-decoration: none;
-    font-weight: bold;
-    transition: color 0.3s ease;
-}
-
-.read-more-link:hover {
-    color: #0c0675;
-    text-decoration: underline;
 }
 
 /* コーチセクションのスタイル */

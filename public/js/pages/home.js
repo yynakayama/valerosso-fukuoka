@@ -64,30 +64,46 @@ function createNewsPreview(news) {
         formatDate(news.created_at);
     
     // 記事本文を短縮表示（150文字まで）
-    const shortContent = news.content.length > 150 ? 
-        news.content.substring(0, 150) + '...' : 
-        news.content;
-    
+    const content = news.content || '';
+    const isTruncated = content.length > 150;
+    const shortContent = isTruncated ?
+        content.substring(0, 150) + '...' :
+        content;
+
+    // 「続きを読む」はお知らせ一覧へ。Instagram投稿は本文の続きをInstagram側で読んでもらう
+    const siteLink = '<a href="news.html" class="read-more-link">続きを読む →</a>';
+    let readMoreLink = siteLink;
+
     // インスタグラム埋め込みがある場合のプレビュー表示
     let instagramPreview = '';
     if (news.instagram_embed_code && news.instagram_embed_code.trim()) {
-        // ホームページでは簡単なプレビューのみ表示
-        if (window.instagramManager ? 
-            window.instagramManager.constructor.isValidEmbed(news.instagram_embed_code) : 
+        const manager = window.instagramManager ? window.instagramManager.constructor : null;
+        if (manager ?
+            manager.isValidEmbed(news.instagram_embed_code) :
             isValidInstagramEmbed(news.instagram_embed_code)) {
+            // 投稿ごとに本文の長さが違っても同じ高さで切り、下をぼかして続きはInstagramへ
+            const embedCode = manager ? manager.cleanEmbedCode(news.instagram_embed_code) : news.instagram_embed_code;
             instagramPreview = `
-                <div class="instagram-preview">
-                    <div class="instagram-embed-preview" data-instagram-post="true">
-                        <div class="instagram-wrapper">
-                            ${news.instagram_embed_code}
-                        </div>
+                <div class="ig-preview">
+                    <div class="ig-clip" data-instagram-post="true">
+                        ${embedCode}
                     </div>
                 </div>
             `;
+            // 古い instagram-manager.js（getPermalink なし）がブラウザのキャッシュに残っていても落ちないようにする
+            const permalink = manager && typeof manager.getPermalink === 'function' ?
+                manager.getPermalink(news.instagram_embed_code) :
+                null;
+            if (permalink) {
+                const instagramLink = `<a href="${permalink}" class="read-more-link" target="_blank" rel="noopener">Instagramで続きを見る</a>`;
+                // サイトに書いた本文も途中で切れているときは、お知らせ一覧で全文を読めるよう両方出す
+                readMoreLink = isTruncated ? `${siteLink}${instagramLink}` : instagramLink;
+            }
         } else {
             instagramPreview = `
-                <div class="instagram-preview">
-                    <p class="instagram-note">📷 Instagram投稿（読み込みエラー）</p>
+                <div class="instagram-embed-error">
+                    <p>⚠️ Instagram投稿の読み込みに失敗しました</p>
+                    <p class="error-detail">埋め込みコードが無効です</p>
                 </div>
             `;
         }
@@ -107,12 +123,12 @@ function createNewsPreview(news) {
             </div>
             
             <div class="news-preview-content">
-                <p>${escapeFunction(shortContent)}</p>
+                ${shortContent ? `<p>${escapeFunction(shortContent)}</p>` : ''}
                 ${instagramPreview}
             </div>
-            
+
             <div class="news-preview-footer">
-                <a href="news.html" class="read-more-link">続きを読む →</a>
+                ${readMoreLink}
             </div>
         </div>
     `;

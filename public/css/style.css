@@ -107,6 +107,95 @@ a:hover {
     margin: 0 auto; /* 中央寄せ */
 }
 
+/* =============================
+   Instagram投稿のプレビュー（ホーム・お知らせ一覧で共通）
+   本文の長さが投稿ごとに違ってもカードの高さを揃えるため、
+   写真と本文の書き出しまでで切り、続きはInstagramで読んでもらう
+   ============================= */
+.ig-preview {
+  container-type: inline-size; /* 下の 125cqw をこの幅基準にする */
+  width: 100%; /* フレックス内で margin:auto だと幅が0に縮むため明示する */
+  max-width: 540px; /* Instagram埋め込みの最大幅。広い1列表示でも幅と高さの計算が埋め込みと一致する */
+  margin: 0 auto;
+}
+
+.ig-clip {
+  position: relative;
+  /* 縦長(4:5)の写真がまるごと入り、本文が数行のぞく高さ。写真の高さは幅に比例する */
+  height: calc(125cqw + 300px);
+  overflow: hidden;
+  overflow: clip; /* hidden だとキーボード操作で隠れた部分にフォーカスが移ると中身がずれたままになる */
+}
+
+/* 切れ目をぼかして「続きがある」ことを見せる */
+.ig-clip::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 72px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 85%);
+  pointer-events: none;
+}
+
+/* 埋め込みになっていないとき（読み込み失敗のエラー表示、URLだけ貼られた場合など）は切り詰めない */
+.ig-clip:not(:has(.instagram-media)) {
+  height: auto;
+}
+
+.ig-clip:not(:has(.instagram-media))::after {
+  content: none;
+}
+
+/* 埋め込みコードに入っている min-width:326px で狭いカードからはみ出すのを防ぐ */
+.ig-clip blockquote.instagram-media,
+.ig-clip iframe {
+  min-width: 0 !important;
+}
+
+/* 「続きを読む」「Instagramで続きを見る」リンク */
+.read-more-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: #0611e3;
+  text-decoration: none;
+  font-weight: bold;
+  transition: color 0.3s ease;
+}
+
+.read-more-link:hover {
+  color: #0c0675;
+  text-decoration: underline;
+}
+
+.read-more-link + .read-more-link {
+  margin-left: 1.5em;
+}
+
+/* Instagram埋め込みのエラー表示（ホーム・お知らせ一覧で共通） */
+.instagram-embed-error {
+  background-color: #fff3cd;
+  border: 1px solid #ffeaa7;
+  border-radius: 4px;
+  padding: 15px;
+  margin: 15px 0;
+  text-align: center;
+}
+
+.instagram-embed-error p {
+  margin: 0;
+  color: #856404;
+  font-weight: bold;
+}
+
+.instagram-embed-error .error-detail {
+  font-size: 0.8em;
+  font-weight: normal;
+  margin-top: 5px;
+  color: #6c757d;
+}
+
 /* フッターのスタイル */
 footer {
   text-align: center; /* テキストを中央揃えに */

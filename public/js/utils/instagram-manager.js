@@ -130,6 +130,17 @@ class InstagramManager {
         // 重複するscriptタグを除去（JavaScriptは別途読み込むため）
         return embedCode.replace(/<script[^>]*src[^>]*instagram\.com\/embed\.js[^>]*><\/script>/gi, '');
     }
+
+    /**
+     * 埋め込みコード（またはURLだけ貼られた場合はそのURL）から投稿のURLを取り出す
+     * 「Instagramで続きを見る」リンク用。埋め込みコードでは最初に出てくるURLが投稿のURL
+     * @param {string} embedCode - 埋め込みコード
+     * @returns {string|null} 例: https://www.instagram.com/p/XXXX/ 。見つからなければ null
+     */
+    static getPermalink(embedCode) {
+        const match = embedCode.match(/https:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(?:p|reel|tv)\/[\w-]+/);
+        return match ? match[0] + '/' : null;
+    }
 }
 
 // グローバルインスタンスを作成

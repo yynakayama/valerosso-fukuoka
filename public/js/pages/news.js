@@ -92,16 +92,23 @@ function createNewsCard(news) {
             isValidInstagramEmbed(news.instagram_embed_code);
         
         if (isValidEmbed) {
-            const cleanCode = window.instagramManager ? 
-                window.instagramManager.constructor.cleanEmbedCode(news.instagram_embed_code) : 
+            const cleanCode = window.instagramManager ?
+                window.instagramManager.constructor.cleanEmbedCode(news.instagram_embed_code) :
                 cleanInstagramEmbedCode(news.instagram_embed_code);
-            
+            // 古い instagram-manager.js（getPermalink なし）がブラウザのキャッシュに残っていても落ちないようにする
+            const manager = window.instagramManager ? window.instagramManager.constructor : null;
+            const permalink = manager && typeof manager.getPermalink === 'function' ?
+                manager.getPermalink(news.instagram_embed_code) :
+                null;
+
+            // 投稿ごとに本文の長さが違っても同じ高さで切り、下をぼかして続きはInstagramへ
             instagramEmbed = `
-                <div class="news-instagram-embed" data-instagram-post="true">
-                    <div class="instagram-wrapper">
+                <div class="ig-preview">
+                    <div class="ig-clip" data-instagram-post="true">
                         ${cleanCode}
                     </div>
                 </div>
+                ${permalink ? `<a href="${permalink}" class="read-more-link" target="_blank" rel="noopener">Instagramで続きを見る</a>` : ''}
             `;
         } else {
             // 無効な埋め込みコードの場合は警告を表示
@@ -131,7 +138,7 @@ function createNewsCard(news) {
             </div>
             
             <div class="news-content">
-                <p>${safeContent}</p>
+                ${safeContent ? `<p>${safeContent}</p>` : ''}
                 ${instagramEmbed}
             </div>
         </article>
