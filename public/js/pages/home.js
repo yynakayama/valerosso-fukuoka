@@ -177,22 +177,3 @@ function initializeInstagramEmbeds() {
         }
     }
 }
-// 埋め込みスクリプトが既に読み込まれているかチェック
-    if (window.instgrm) {
-        // 既に読み込まれている場合は埋め込みを再処理
-        window.instgrm.Embeds.process();
-    } else {
-        // インスタグラムの埋め込みスクリプトを動的に読み込み
-        const script = document.createElement('script');
-        script.src = 'https://www.instagram.com/embed.js';
-        script.async = true;
-        
-        // スクリプト読み込み完了後に埋め込みを処理
-        script.onload = function() {
-            if (window.instgrm) {
-                window.instgrm.Embeds.process();
-            }
-        };
-        
-        document.head.appendChild(script);
-    }

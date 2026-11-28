@@ -297,6 +297,14 @@
             });
         });
 
+        // ログインの期限が切れていたら理由を伝えてログイン画面へ移る（true なら呼び出し側は処理をやめる）
+        function handleLoggedOut(response) {
+            if (response.status !== 401) return false;
+            alert('ログインの有効期限が切れました。もう一度ログインしてください。');
+            window.location.href = '/admin/login';
+            return true;
+        }
+
         // お問い合わせ一覧の取得と表示
         async function fetchInquiries() {
             try {
@@ -305,6 +313,7 @@
                         'X-CSRF-Token': '<%= csrfToken %>'
                     }
                 });
+                if (handleLoggedOut(response)) return;
                 if (!response.ok) {
                     throw new Error('お問い合わせ一覧の取得に失敗しました。');
                 }
@@ -413,7 +422,8 @@
                             'X-CSRF-Token': '<%= csrfToken %>'
                         }
                     });
-                    
+
+                    if (handleLoggedOut(response)) return;
                     if (!response.ok) {
                         throw new Error('お問い合わせの完了処理に失敗しました。');
                     }

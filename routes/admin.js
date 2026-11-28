@@ -10,11 +10,21 @@ const db = require('../models');
 const { User, News, Inquiry } = db;
 
 // ミドルウェアのインポート
-const { requireAuth, requireNoAuth, requireAdmin } = require('../middleware/auth');
+const { requireAuth, requireAdminAPI, requireNoAuth, requireAdmin } = require('../middleware/auth');
 const { loginLimiter } = require('../config/security');
 
 // CSRF保護の設定（管理画面で使用）
 const csrfProtection = csrf({ cookie: true });
+
+// パスワードをハッシュにするときのコスト。初期データのマイグレーションも 10 で作っている
+const BCRYPT_ROUNDS = 10;
+
+// 存在しないユーザー名でログインされたときに照合する捨てハッシュ。
+// 本物のパスワードと同じコストにして、照合にかかる時間をそろえる
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync('no-such-user-dummy-password', BCRYPT_ROUNDS);
+
+// お問い合わせの状態として受け付ける値（モデルの ENUM と同じ）
+const INQUIRY_STATUSES = Inquiry.getAttributes().status.values;
 
 // PWAスクリプトを自動的に追加するミドルウェア
 const addPWAScript = (req, res, next) => {
@@ -712,24 +722,24 @@ router.post('/login', requireNoAuth, csrfProtection, addPWAScript, loginLimiter,
     
     // データベースからユーザーを検索
     const user = await User.findOne({ where: { username: username.trim() } });
-    
-    if (!user) {
-      return res.render('admin/login', { 
+
+    // ユーザーが居なくても同じだけ照合に時間をかける（応答時間の差でユーザー名の有無が分からないように）
+    const isPasswordValid = await bcrypt.compare(password, user ? user.password : DUMMY_PASSWORD_HASH);
+
+    if (!user || !isPasswordValid) {
+      return res.render('admin/login', {
         error: 'ユーザー名またはパスワードが間違っています',
         csrfToken: req.csrfToken()
       });
     }
-    
-    // パスワードの検証
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    
-    if (!isPasswordValid) {
-      return res.render('admin/login', { 
-        error: 'ユーザー名またはパスワードが間違っています',
-        csrfToken: req.csrfToken()
-      });
-    }
-    
+
+    // ログイン前のセッションIDを使い回さない（セッション固定攻撃の対策）
+    await new Promise((resolve, reject) => {
+      req.session.regenerate(err => (err ? reject(err) : resolve()));
+    });
+    // CSRF の秘密値も cookie にあるので捨てて、ログイン後の画面で作り直させる
+    res.clearCookie('_csrf');
+
     // セッションにユーザーIDを保存
     req.session.userId = user.id;
     
@@ -1023,7 +1033,7 @@ router.post('/users/create', requireAuth, requireAdmin, csrfProtection, addPWASc
         csrfToken: req.csrfToken()
       });
     }
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
     await User.create({
       username: username.trim(),
       full_name: full_name ? full_name.trim() : null,
@@ -1064,7 +1074,7 @@ router.post('/users/edit/:id', requireAuth, requireAdmin, csrfProtection, addPWA
     user.full_name = full_name ? full_name.trim() : null;
     user.role = role;
     if (password) {
-      user.password = await bcrypt.hash(password, 10);
+      user.password = await bcrypt.hash(password, BCRYPT_ROUNDS);
     }
     await user.save();
     res.redirect('/admin/users');
@@ -1117,8 +1127,11 @@ router.get('/inquiries', requireAuth, requireAdmin, csrfProtection, addPWAScript
   }
 });
 
+// お問い合わせの API は画面の fetch から呼ぶので、未ログイン時はリダイレクトではなく 401 を返す
+// （リダイレクトだと fetch がログイン画面を取りに行き、画面側で「ログインし直して」と案内できない）
+
 // お問い合わせデータ取得API
-router.get('/api/inquiries', requireAuth, requireAdmin, async (req, res) => {
+router.get('/api/inquiries', requireAdminAPI, async (req, res) => {
   try {
     // キャッシュを防ぐヘッダーを設定
     res.set({
@@ -1156,7 +1169,7 @@ router.get('/api/inquiries', requireAuth, requireAdmin, async (req, res) => {
 });
 
 // お問い合わせステータス更新API
-router.patch('/api/inquiries/:id/status', requireAuth, requireAdmin, csrfProtection, async (req, res) => {
+router.patch('/api/inquiries/:id/status', requireAdminAPI, csrfProtection, async (req, res) => {
   try {
     // キャッシュを防ぐヘッダーを設定
     res.set({
@@ -1164,9 +1177,13 @@ router.patch('/api/inquiries/:id/status', requireAuth, requireAdmin, csrfProtect
       'Pragma': 'no-cache',
       'Expires': '0'
     });
-    
+
     const { id } = req.params;
     const { status } = req.body;
+
+    if (!INQUIRY_STATUSES.includes(status)) {
+      return res.status(400).json({ error: 'ステータスの値が正しくありません' });
+    }
 
     const inquiry = await Inquiry.findByPk(id);
     if (!inquiry) {
@@ -1182,7 +1199,7 @@ router.patch('/api/inquiries/:id/status', requireAuth, requireAdmin, csrfProtect
 });
 
 // お問い合わせ削除API
-router.delete('/api/inquiries/:id', requireAuth, requireAdmin, csrfProtection, async (req, res) => {
+router.delete('/api/inquiries/:id', requireAdminAPI, csrfProtection, async (req, res) => {
   try {
     // キャッシュを防ぐヘッダーを設定
     res.set({

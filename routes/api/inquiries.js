@@ -2,11 +2,14 @@ const express = require('express');
 const csrf = require('csurf');
 const router = express.Router();
 const { Inquiry } = require('../../models');
-const { requireAuth, requireAdmin } = require('../../middleware/auth');
+const { requireAdminAPI } = require('../../middleware/auth');
 const { getClientIp } = require('../../config/security');
 
 // CSRF保護ミドルウェアの設定
 const csrfProtection = csrf({ cookie: true });
+
+// お問い合わせの状態として受け付ける値（モデルの ENUM と同じ）
+const INQUIRY_STATUSES = Inquiry.getAttributes().status.values;
 
 // レート制限の設定
 const rateLimit = (() => {
@@ -91,7 +94,7 @@ router.post('/', rateLimit, async (req, res) => {
 });
 
 // 管理者用：お問い合わせ一覧の取得
-router.get('/', requireAuth, requireAdmin, csrfProtection, async (req, res) => {
+router.get('/', requireAdminAPI, csrfProtection, async (req, res) => {
   try {
     const inquiries = await Inquiry.findAll({
       order: [['created_at', 'DESC']],
@@ -108,7 +111,7 @@ router.get('/', requireAuth, requireAdmin, csrfProtection, async (req, res) => {
 });
 
 // 管理者用：お問い合わせの詳細取得
-router.get('/:id', requireAuth, requireAdmin, csrfProtection, async (req, res) => {
+router.get('/:id', requireAdminAPI, csrfProtection, async (req, res) => {
   try {
     const inquiry = await Inquiry.findByPk(req.params.id);
     if (!inquiry) {
@@ -128,9 +131,16 @@ router.get('/:id', requireAuth, requireAdmin, csrfProtection, async (req, res) =
 });
 
 // 管理者用：お問い合わせのステータス更新
-router.patch('/:id/status', requireAuth, requireAdmin, csrfProtection, async (req, res) => {
+router.patch('/:id/status', requireAdminAPI, csrfProtection, async (req, res) => {
   try {
     const { status } = req.body;
+    if (!INQUIRY_STATUSES.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'ステータスの値が正しくありません。'
+      });
+    }
+
     const [updatedCount] = await Inquiry.update(
       { status },
       { where: { id: req.params.id } }
