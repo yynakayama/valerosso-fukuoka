@@ -75,30 +75,26 @@ function createNewsPreview(news) {
     let readMoreLink = siteLink;
 
     // インスタグラム埋め込みがある場合のプレビュー表示
+    // 貼られたHTMLはそのまま入れない（紛れ込んだスクリプトが動くため）。投稿URLから公式と同じ形に組み立て直す
+    // 古い instagram-manager.js（buildEmbedHtml なし）がブラウザのキャッシュに残っている間は埋め込みを出さない
     let instagramPreview = '';
-    if (news.instagram_embed_code && news.instagram_embed_code.trim()) {
-        const manager = window.instagramManager ? window.instagramManager.constructor : null;
-        if (manager ?
-            manager.isValidEmbed(news.instagram_embed_code) :
-            isValidInstagramEmbed(news.instagram_embed_code)) {
+    const manager = window.instagramManager ? window.instagramManager.constructor : null;
+    if (news.instagram_embed_code && news.instagram_embed_code.trim() &&
+        manager && typeof manager.buildEmbedHtml === 'function') {
+        const embedHtml = manager.buildEmbedHtml(news.instagram_embed_code);
+        if (embedHtml) {
             // 投稿ごとに本文の長さが違っても同じ高さで切り、下をぼかして続きはInstagramへ
-            const embedCode = manager ? manager.cleanEmbedCode(news.instagram_embed_code) : news.instagram_embed_code;
             instagramPreview = `
                 <div class="ig-preview">
                     <div class="ig-clip" data-instagram-post="true">
-                        ${embedCode}
+                        ${embedHtml}
                     </div>
                 </div>
             `;
-            // 古い instagram-manager.js（getPermalink なし）がブラウザのキャッシュに残っていても落ちないようにする
-            const permalink = manager && typeof manager.getPermalink === 'function' ?
-                manager.getPermalink(news.instagram_embed_code) :
-                null;
-            if (permalink) {
-                const instagramLink = `<a href="${permalink}" class="read-more-link" target="_blank" rel="noopener">Instagramで続きを見る</a>`;
-                // サイトに書いた本文も途中で切れているときは、お知らせ一覧で全文を読めるよう両方出す
-                readMoreLink = isTruncated ? `${siteLink}${instagramLink}` : instagramLink;
-            }
+            const permalink = manager.getPermalink(news.instagram_embed_code);
+            const instagramLink = `<a href="${permalink}" class="read-more-link" target="_blank" rel="noopener">Instagramで続きを見る</a>`;
+            // サイトに書いた本文も途中で切れているときは、お知らせ一覧で全文を読めるよう両方出す
+            readMoreLink = isTruncated ? `${siteLink}${instagramLink}` : instagramLink;
         } else {
             instagramPreview = `
                 <div class="instagram-embed-error">
@@ -154,15 +150,6 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
-}
-
-function isValidInstagramEmbed(embedCode) {
-    if (window.instagramManager) {
-        return window.instagramManager.constructor.isValidEmbed(embedCode);
-    }
-    return embedCode.includes('instagram-media') || 
-           embedCode.includes('instagram.com/p/') ||
-           embedCode.includes('instagram.com/reel/');
 }
 
 // フォールバック用のInstagram埋め込み初期化関数

@@ -316,40 +316,37 @@
             }
         }
 
+        // お問い合わせの内容は公開フォームから誰でも送れるので、画面に出す前に必ずエスケープする（XSS対策）
+        function escapeHtml(value) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+            return String(value ?? '').replace(/[&<>"']/g, c => map[c]);
+        }
+
         // お問い合わせ一覧の表示
         function displayInquiries(inquiries) {
             const inquiryList = document.getElementById('inquiryList');
             inquiryList.innerHTML = '';
 
             inquiries.forEach(inquiry => {
-                console.log('Frontend processing inquiry:', inquiry);
-                console.log('Created at value:', inquiry.created_at);
-                const date = new Date(inquiry.created_at);
-                console.log('Date object:', date);
-                console.log('Formatted date:', date.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }));
-                
                 const inquiryElement = document.createElement('div');
                 inquiryElement.className = 'inquiry-item';
-                
-                // ステータスに応じたクラス名を設定
-                const statusClass = `status-${inquiry.status}`;
-                
+
                 inquiryElement.innerHTML = `
                     <div class="inquiry-header">
                         <div class="inquiry-contact-info">
-                            <div class="contact-name">${inquiry.name}</div>
+                            <div class="contact-name">${escapeHtml(inquiry.name)}</div>
                             <div class="contact-details">
-                                <span class="contact-email">${inquiry.email}</span>
-                                <span class="contact-phone">${inquiry.phone}</span>
+                                <span class="contact-email">${escapeHtml(inquiry.email)}</span>
+                                <span class="contact-phone">${escapeHtml(inquiry.phone)}</span>
                             </div>
                         </div>
                         <div>
-                            <button class="complete-btn" onclick="completeInquiry(${inquiry.id})">対応完了</button>
+                            <button class="complete-btn" onclick="completeInquiry(${Number(inquiry.id)})">対応完了</button>
                         </div>
                     </div>
                     <div class="inquiry-details">
-                        <p><strong>お問い合わせ種類：</strong>${getInquiryTypeText(inquiry.inquiry_type)}</p>
-                        <p><strong>メッセージ：</strong>${inquiry.message || 'なし'}</p>
+                        <p><strong>お問い合わせ種類：</strong>${escapeHtml(getInquiryTypeText(inquiry.inquiry_type))}</p>
+                        <p><strong>メッセージ：</strong>${escapeHtml(inquiry.message) || 'なし'}</p>
                         ${displayAdditionalInfo(inquiry)}
                         <p class="mt-3"><strong>受付日時：</strong>${inquiry.created_at ? new Date(inquiry.created_at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }) : '日付不明'}</p>
                     </div>
@@ -378,10 +375,10 @@
                 html += `
                     <div class="player-info">
                         <h4>選手情報</h4>
-                        <p><strong>学年：</strong>${inquiry.player_info.grade}</p>
-                        <p><strong>経験年数：</strong>${inquiry.player_info.experience}</p>
-                        <p><strong>ポジション：</strong>${inquiry.player_info.position || '未定'}</p>
-                        <p><strong>現在/以前の所属チーム：</strong>${inquiry.player_info.currentTeam || 'なし'}</p>
+                        <p><strong>学年：</strong>${escapeHtml(inquiry.player_info.grade)}</p>
+                        <p><strong>経験年数：</strong>${escapeHtml(inquiry.player_info.experience)}</p>
+                        <p><strong>ポジション：</strong>${escapeHtml(inquiry.player_info.position) || '未定'}</p>
+                        <p><strong>現在/以前の所属チーム：</strong>${escapeHtml(inquiry.player_info.currentTeam) || 'なし'}</p>
                         <p><strong>希望日：</strong>${new Date(inquiry.player_info.preferredDate).toLocaleDateString()}</p>
                     </div>
                 `;
@@ -391,8 +388,8 @@
                 html += `
                     <div class="media-info">
                         <h4>取材情報</h4>
-                        <p><strong>媒体名：</strong>${inquiry.media_info.mediaName}</p>
-                        <p><strong>媒体種類：</strong>${inquiry.media_info.mediaType}</p>
+                        <p><strong>媒体名：</strong>${escapeHtml(inquiry.media_info.mediaName)}</p>
+                        <p><strong>媒体種類：</strong>${escapeHtml(inquiry.media_info.mediaType)}</p>
                         <p><strong>希望取材日：</strong>${inquiry.media_info.preferredDate ? new Date(inquiry.media_info.preferredDate).toLocaleDateString() : '未定'}</p>
                     </div>
                 `;

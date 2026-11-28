@@ -34,15 +34,30 @@ const securityHeaders = (req, res, next) => {
 };
 
 /**
+ * 利用者のIPアドレスを返す（レート制限・アクセスログ用）
+ * Railway のエッジプロキシは接続元のIPを X-Real-IP ヘッダーで渡す（X-Forwarded-For は仕様に無い）。
+ * プロキシ越しでは req.ip がプロキシ自身のIPになり、全員が同じ人として数えられてしまうため、
+ * 本番では X-Real-IP を使う。（Railway docs: Public Networking > Specs & Limits）
+ */
+const getClientIp = (req) => {
+  if (process.env.NODE_ENV === 'production') {
+    const realIp = req.get('X-Real-IP');
+    if (realIp) return realIp;
+  }
+  return req.ip || req.socket.remoteAddress || 'unknown';
+};
+
+/**
  * 基本的なレート制限の設定
  * 現時点では簡単な実装（express-rate-limitは後で追加可能）
+ * onLimit を渡すと、上限超過時に JSON の代わりにその関数で応答する（画面を返したいとき用）
  */
-const createLimiter = (windowMs, max, message) => {
+const createLimiter = (windowMs, max, message, onLimit) => {
   // 簡易版のレート制限（メモリベース）
   const requests = new Map();
-  
+
   return (req, res, next) => {
-    const key = req.ip || req.connection.remoteAddress || 'unknown';
+    const key = getClientIp(req);
     const now = Date.now();
     
     // 期限切れのエントリを削除
@@ -61,7 +76,10 @@ const createLimiter = (windowMs, max, message) => {
       
       if (data.count > max) {
         console.warn(`Rate limit exceeded for IP: ${key}`);
-        return res.status(429).json({ 
+        if (onLimit) {
+          return onLimit(req, res, message);
+        }
+        return res.status(429).json({
           error: message,
           retryAfter: Math.ceil((windowMs - (now - data.firstRequest)) / 1000)
         });
@@ -79,10 +97,18 @@ const generalLimiter = createLimiter(
   'リクエストが多すぎます。しばらく時間をおいてから再試行してください。'
 );
 
+// TODO(簡略化): 成功したログインも回数に数える。回数はメモリ上で数えるので再起動で0に戻る
+// （管理者が数人・サーバー1台の現状はこれで足りる。人数や台数が増えたら失敗だけ数える方式やDB保存を検討）
 const loginLimiter = createLimiter(
   15 * 60 * 1000, // 15分
   5, // 最大5回
-  'ログイン試行回数が上限に達しました。15分後に再試行してください。'
+  'ログイン試行回数が上限に達しました。15分後に再試行してください。',
+  // ログインはフォーム送信なので、JSON ではなくログイン画面にエラーを出す
+  // （req.csrfToken を使うため、ルートでは csrfProtection より後ろに置くこと）
+  (req, res, message) => res.status(429).render('admin/login', {
+    error: message,
+    csrfToken: req.csrfToken()
+  })
 );
 
 const apiLimiter = createLimiter(
@@ -111,7 +137,7 @@ const requestLogger = (req, res, next) => {
       timestamp: new Date().toISOString(),
       method: req.method,
       url: req.originalUrl,
-      ip: req.ip,
+      ip: getClientIp(req),
       userAgent: req.get('User-Agent'),
       status: res.statusCode,
       duration: `${duration}ms`,
@@ -139,5 +165,6 @@ module.exports = {
   apiLimiter,         // API用レート制限
   adminLimiter,       // 管理画面用レート制限
   requestLogger,      // リクエストログ
+  getClientIp,        // 利用者のIPアドレス（Railway の X-Real-IP 対応）
   userInfo: setUserInfo // ユーザー情報設定（auth.jsから再エクスポート）
 };

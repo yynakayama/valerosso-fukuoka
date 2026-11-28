@@ -111,24 +111,50 @@ class InstagramManager {
     }
 
     /**
-     * 埋め込みコードが有効かチェック
+     * 埋め込みコード（またはURLだけ）から、Instagram公式の埋め込みと同じ形のHTMLを組み立てる。
+     * 管理画面で貼られたHTMLをそのまま innerHTML に入れると、紛れ込んだスクリプトが
+     * サイトを見た人（ログイン中の管理者を含む）のブラウザで動いてしまう。
+     * そこで投稿URL・版数・キャプション有無だけを取り出し、HTMLはこちらで決めた形で作り直す。
+     * @param {string} embedCode - 埋め込みコード
+     * @returns {string|null} 投稿URLが見つからなければ null
+     */
+    static buildEmbedHtml(embedCode) {
+        // getPermalink は英数字・._- だけからなるURLを返すので、属性にそのまま入れて安全
+        const permalink = InstagramManager.getPermalink(embedCode);
+        if (!permalink) return null;
+
+        const versionMatch = embedCode.match(/data-instgrm-version="(\d+)"/);
+        const version = versionMatch ? versionMatch[1] : '14';
+        // URLだけ貼られた場合も、公式コードと同じくキャプション付きで表示する
+        const captioned = embedCode.includes('data-instgrm-captioned') || !embedCode.includes('<');
+
+        return `<blockquote class="instagram-media"${captioned ? ' data-instgrm-captioned' : ''}`
+            + ` data-instgrm-permalink="${permalink}" data-instgrm-version="${version}"`
+            + ' style="background:#FFF; border:0; border-radius:3px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15);'
+            + ' margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%; width:-webkit-calc(100% - 2px); width:calc(100% - 2px);">'
+            + `<a href="${permalink}" target="_blank" rel="noopener">Instagramでこの投稿を見る</a>`
+            + '</blockquote>';
+    }
+
+    /**
+     * 埋め込みコードが有効か（投稿URLを取り出せるか）チェック
+     * 下の cleanEmbedCode と同じく、キャッシュに残った古い news.js / home.js 用に残している
      * @param {string} embedCode - 埋め込みコード
      * @returns {boolean} 有効かどうか
      */
     static isValidEmbed(embedCode) {
-        return embedCode.includes('instagram-media') || 
-               embedCode.includes('instagram.com/p/') ||
-               embedCode.includes('instagram.com/reel/');
+        return InstagramManager.getPermalink(embedCode) !== null;
     }
 
     /**
-     * 埋め込みコードをクリーンアップ
+     * 表示用の埋め込みHTMLを返す（中身は buildEmbedHtml と同じ）
+     * 新しいページのJSは buildEmbedHtml を使う。これは、ブラウザのキャッシュに残った古い
+     * news.js / home.js がこの関数を呼んで貼られたHTMLをそのまま表示しないように残している
      * @param {string} embedCode - 埋め込みコード
-     * @returns {string} クリーンアップされたコード
+     * @returns {string} 安全な埋め込みHTML（投稿URLが無ければ空文字）
      */
     static cleanEmbedCode(embedCode) {
-        // 重複するscriptタグを除去（JavaScriptは別途読み込むため）
-        return embedCode.replace(/<script[^>]*src[^>]*instagram\.com\/embed\.js[^>]*><\/script>/gi, '');
+        return InstagramManager.buildEmbedHtml(embedCode) || '';
     }
 
     /**
@@ -138,8 +164,9 @@ class InstagramManager {
      * @returns {string|null} 例: https://www.instagram.com/p/XXXX/ 。見つからなければ null
      */
     static getPermalink(embedCode) {
-        const match = embedCode.match(/https:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(?:p|reel|tv)\/[\w-]+/);
-        return match ? match[0] + '/' : null;
+        // http:// やスキーム無し、m.instagram.com で貼られても https://www.instagram.com/… にそろえる
+        const match = embedCode.match(/(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?((?:p|reel|tv)\/[\w-]+)/);
+        return match ? `https://www.instagram.com/${match[1]}/` : null;
     }
 }
 

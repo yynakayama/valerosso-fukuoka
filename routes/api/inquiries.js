@@ -3,6 +3,7 @@ const csrf = require('csurf');
 const router = express.Router();
 const { Inquiry } = require('../../models');
 const { requireAuth, requireAdmin } = require('../../middleware/auth');
+const { getClientIp } = require('../../config/security');
 
 // CSRF保護ミドルウェアの設定
 const csrfProtection = csrf({ cookie: true });
@@ -14,7 +15,7 @@ const rateLimit = (() => {
   const windowMs = 15 * 60 * 1000;  // 15分
   
   return (req, res, next) => {
-    const key = req.ip || req.connection.remoteAddress || 'unknown';
+    const key = getClientIp(req);
     const currentTime = Date.now();
 
     // 期限切れのリクエストを削除
@@ -70,16 +71,18 @@ router.post('/', rateLimit, async (req, res) => {
       };
     }
 
-    console.log('Creating inquiry with data:', inquiryData);
     const inquiry = await Inquiry.create(inquiryData);
-    console.log('Created inquiry:', inquiry.toJSON());
+    // 氏名・連絡先・本文などの個人情報はログに出さない（ログは Railway に保存され、閲覧できる人も多いため）
+    // type は利用者の入力なので、改行で偽のログ行を作られないよう JSON 文字列にして出す
+    console.log(`Inquiry created: id=${inquiry.id}, type=${JSON.stringify(inquiry.inquiry_type)}`);
 
     res.status(201).json({
       success: true,
       message: 'お問い合わせを受け付けました。'
     });
   } catch (error) {
-    console.error('Error creating inquiry:', error);
+    // エラーオブジェクト丸ごとだと、実行した SQL と入力値（個人情報）まで出るので名前とメッセージだけ
+    console.error('Error creating inquiry:', error.name, error.message);
     res.status(500).json({
       success: false,
       message: 'お問い合わせの送信に失敗しました。'

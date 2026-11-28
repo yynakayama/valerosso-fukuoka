@@ -139,7 +139,8 @@ a:hover {
   pointer-events: none;
 }
 
-/* 埋め込みになっていないとき（読み込み失敗のエラー表示、URLだけ貼られた場合など）は切り詰めない */
+/* 埋め込みになっていないとき（読み込み失敗・無効な埋め込みコードのエラー表示）は切り詰めない
+   ※URLだけ貼られた場合も instagram-manager.js が埋め込みに組み立て直すので、こちらには来ない */
 .ig-clip:not(:has(.instagram-media)) {
   height: auto;
 }

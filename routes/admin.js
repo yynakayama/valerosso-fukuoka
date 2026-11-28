@@ -11,6 +11,7 @@ const { User, News, Inquiry } = db;
 
 // ミドルウェアのインポート
 const { requireAuth, requireNoAuth, requireAdmin } = require('../middleware/auth');
+const { loginLimiter } = require('../config/security');
 
 // CSRF保護の設定（管理画面で使用）
 const csrfProtection = csrf({ cookie: true });
@@ -696,8 +697,8 @@ router.get('/login', requireNoAuth, csrfProtection, addPWAScript, (req, res) => 
   });
 });
 
-// ログイン処理
-router.post('/login', requireNoAuth, csrfProtection, addPWAScript, async (req, res) => {
+// ログイン処理（総当たり対策: 同じIPから15分に5回まで。loginLimiter は csrfProtection より後ろに置く）
+router.post('/login', requireNoAuth, csrfProtection, addPWAScript, loginLimiter, async (req, res) => {
   try {
     const { username, password } = req.body;
     
@@ -1155,7 +1156,7 @@ router.get('/api/inquiries', requireAuth, requireAdmin, async (req, res) => {
 });
 
 // お問い合わせステータス更新API
-router.patch('/api/inquiries/:id/status', requireAuth, requireAdmin, async (req, res) => {
+router.patch('/api/inquiries/:id/status', requireAuth, requireAdmin, csrfProtection, async (req, res) => {
   try {
     // キャッシュを防ぐヘッダーを設定
     res.set({
@@ -1181,7 +1182,7 @@ router.patch('/api/inquiries/:id/status', requireAuth, requireAdmin, async (req,
 });
 
 // お問い合わせ削除API
-router.delete('/api/inquiries/:id', requireAuth, requireAdmin, async (req, res) => {
+router.delete('/api/inquiries/:id', requireAuth, requireAdmin, csrfProtection, async (req, res) => {
   try {
     // キャッシュを防ぐヘッダーを設定
     res.set({

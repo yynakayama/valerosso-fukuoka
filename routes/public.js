@@ -2,6 +2,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs'); // ファイルシステム操作
+const { getClientIp } = require('../config/security');
 const router = express.Router();
 
 /**
@@ -163,7 +164,7 @@ router.get('/health', (req, res) => {
  * 存在しないページへのアクセスをキャッチ
  */
 router.use('*', (req, res) => {
-  console.log(`404 Error: ${req.method} ${req.originalUrl} from IP: ${req.ip}`);
+  console.log(`404 Error: ${req.method} ${req.originalUrl} from IP: ${getClientIp(req)}`);
   
   // HTMLリクエストの場合はホームページにリダイレクト
   if (req.accepts('html')) {
