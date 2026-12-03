@@ -1,23 +1,7 @@
-<!-- public/header.html - 共通ヘッダーコンポーネント -->
-
-<!-- ハンバーガーメニューボタン - 3本の横線（span要素）で構成 -->
-<div class="hamburger">
-    <span></span> <!-- 上の線 -->
-    <span></span> <!-- 中央の線 -->
-    <span></span> <!-- 下の線 -->
-</div>
-
-<!-- サイトタイトル -->
-<div class="site-title">
-    Valerosso Fukuoka
-    <img src="img/vso.ico" alt="Valerosso Fukuoka Logo" class="logo">
-</div>
-
-<!-- オーバーレイ - メニュー表示時に背景を暗くするための要素 -->
-<div class="overlay"></div>
-
-<!-- ナビゲーションメニュー - 各ページへのリンクリスト -->
-<nav class="nav-menu">
+<!-- public/header.html - 共通ヘッダー。js/common-loader.js が各ページの <header class="site-header"> に差し込み、今いるページのリンクに aria-current を付ける -->
+<a class="brand" href="index.html"><img src="img/favicon.png" alt="" width="38" height="38">Valerosso Fukuoka</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">メニュー</button>
+<nav class="nav" id="site-nav" aria-label="メインメニュー">
     <ul>
         <li><a href="index.html">ホーム</a></li>
         <li><a href="team.html">クラブ紹介</a></li>

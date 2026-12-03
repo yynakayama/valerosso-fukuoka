@@ -34,45 +34,42 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&family=Unbounded:wght@900&display=swap" rel="stylesheet">
     
     <!-- Faviconの設定 -->
     <link rel="icon" href="img/favicon.png" type="image/png">
     <link rel="shortcut icon" href="img/favicon.png" type="image/png">
     <!-- CSSファイルの読み込み -->
-    <link rel="stylesheet" href="css/style.css"> <!-- 共通スタイル -->
-    <link rel="stylesheet" href="css/header.css"> <!-- ヘッダー用スタイル -->
-    <link rel="stylesheet" href="css/footer.css"> <!-- フッター用スタイル -->
-    <link rel="stylesheet" href="css/pages/news.css"> <!-- お知らせページ固有のスタイル -->
+    <link rel="stylesheet" href="css/site.css?v=20261203-3"> <!-- 公開サイト共通 -->
+    <link rel="stylesheet" href="css/pages/news.css?v=20261203-2"> <!-- お知らせページ固有のスタイル -->
 </head>
 <body>
-    <!-- ヘッダー部分 - サイトタイトルとハンバーガーメニューボタンを含む -->
-    <header></header>
-    
-    <!-- メインコンテンツエリア -->
+    <header class="site-header"></header>
+
     <main>
-        <!-- お知らせセクション -->
-        <section class="page-title-section">
-            <h1>お知らせ一覧</h1>
-            <p>クラブからの最新情報をお届けします</p>
+        <section class="page-head">
+            <div class="page-head-in">
+                <h1>お知らせ一覧</h1>
+                <p>クラブからの最新情報をお届けします</p>
+            </div>
         </section>
-                    
-        <!-- お知らせコンテナ - JavaScriptで動的に生成 -->
-        <div class="news-container">
-            <!-- ローディング表示（JavaScriptで置き換えられる） -->
-            <div class="loading">読み込み中...</div>
-        </div>
+
+        <!-- 記事一覧（js/pages/news.js が /api/news から作る） -->
+        <section class="sec">
+            <div class="news-container">
+                <p class="status-msg loading">読み込み中...</p>
+            </div>
+        </section>
     </main>
 
-    <!-- フッター -->
-    <footer></footer>
-    
+    <footer class="site-footer"></footer>
+
     <!-- JavaScriptファイルの読み込み -->
-    <script src="js/common-loader.js"></script> <!-- 共通パーツ読み込み＆ナビゲーション制御用JavaScript -->
+    <script src="js/common-loader.js?v=20261203-3"></script> <!-- 共通パーツ読み込み＆ナビゲーション制御 -->
     <script src="js/utils/common-utils.js"></script> <!-- 共通ユーティリティ -->
     <script src="js/utils/instagram-manager.js?v=20261128"></script> <!-- Instagram埋め込み管理 -->
-    <script src="js/pages/news.js?v=20261128"></script> <!-- お知らせページ固有のJavaScript -->
-    
+    <script src="js/pages/news.js?v=20261203-2"></script> <!-- お知らせページ固有のJavaScript -->
+
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MDNJC53C4C"></script>
     <script src="js/analytics.js"></script>

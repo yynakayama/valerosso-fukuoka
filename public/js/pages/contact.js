@@ -224,23 +224,44 @@ document.addEventListener('DOMContentLoaded', function() {
         return isValid;
     }
 
-    // プライバシーポリシーモーダル表示
+    // トップの「体験練習に申し込む」から来たとき（contact.html?type=one-day-trial）は、お問い合わせ内容を選んでおく
+    const presetType = new URLSearchParams(window.location.search).get('type');
+    if (presetType && Array.from(inquiryTypeSelect.options).some(option => option.value === presetType)) {
+        inquiryTypeSelect.value = presetType;
+        inquiryTypeSelect.dispatchEvent(new Event('change'));
+    }
+
+    // プライバシーポリシー（<dialog>。Escキーでも閉じる）
     const privacyLink = document.querySelector('.privacy-link');
     const modal = document.getElementById('privacy-modal');
     const closeBtn = document.querySelector('.close-modal');
 
-    if (privacyLink && modal && closeBtn) {
+    if (privacyLink && modal && closeBtn && typeof modal.showModal === 'function') {
         privacyLink.addEventListener('click', function(e) {
             e.preventDefault();
-            modal.style.display = 'block';
+            modal.showModal();
         });
         closeBtn.addEventListener('click', function() {
-            modal.style.display = 'none';
+            modal.close();
         });
-        window.addEventListener('click', function(e) {
-            if (e.target === modal) {
-                modal.style.display = 'none';
+        // 枠の外（暗くなった部分）をさわったら閉じる。
+        // 文章を選択していて指やマウスが枠の外で離れたときは閉じない（押し始めも枠の外のときだけ閉じる）
+        let pressedOutside = false;
+        modal.addEventListener('pointerdown', function(e) {
+            pressedOutside = e.target === modal;
+        });
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal && pressedOutside) {
+                modal.close();
             }
+            pressedOutside = false;
+        });
+    } else if (privacyLink && modal) {
+        // <dialog> に対応していない古いブラウザ（iOS 15.3 以前など）では、ページの下に出ている本文へ移動する
+        if (closeBtn) closeBtn.hidden = true;
+        privacyLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            modal.scrollIntoView();
         });
     }
 });

@@ -1,87 +1,62 @@
-// お知らせページ用JavaScript - APIからデータを取得して表示（Instagram画像表示修正版）
+// news.js - お知らせ一覧。/api/news から記事を取得して表示する
 
-// DOMContentLoadedイベント：ページのHTMLが読み込み完了した時に実行
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('ページ読み込み完了 - ニュース一覧読み込み開始');
     loadNewsList();
 });
 
-// お知らせ一覧をAPIから取得して表示する関数
 async function loadNewsList() {
+    const container = document.querySelector('.news-container');
+    const utils = window.commonUtils;
     try {
-        // 共通ユーティリティを使用して読み込み中表示を削除
-        if (window.commonUtils) {
-            window.commonUtils.removeLoading();
-        } else {
-            const loadingElement = document.querySelector('.loading');
-            if (loadingElement) {
-                loadingElement.remove();
-            }
-        }
-        
-        // 共通ユーティリティを使用してAPIからデータを取得
-        const newsData = await (window.commonUtils ? 
-            window.commonUtils.fetchData('/api/news') : 
-            fetch('/api/news').then(response => {
-                if (!response.ok) throw new Error('ニュースの取得に失敗しました');
-                return response.json();
-            })
-        );
-        console.log('取得したニュースデータ:', newsData);
-        
-        // お知らせコンテナ要素を取得
-        const newsContainer = document.querySelector('.news-container');
-        
-        // ニュースデータが空の場合
+        const newsData = await utils.fetchData('/api/news');
+        utils.removeLoading();
+
         if (newsData.length === 0) {
-            newsContainer.innerHTML = '<p class="no-news">現在お知らせはありません。</p>';
+            container.innerHTML = '<p class="status-msg">現在お知らせはありません。</p>';
             return;
         }
-        
-        // 各ニュース記事のHTMLを生成
-        const newsHTML = newsData.map(news => createNewsCard(news)).join('');
-        
-        // 生成したHTMLをコンテナに挿入
-        newsContainer.innerHTML = newsHTML;
-        
-        // 共通Instagramマネージャーを使用して埋め込みを初期化（少し遅延させる）
+
+        container.innerHTML = newsData.map(news => createNewsCard(news)).join('');
+
+        const jump = jumpToLinkedArticle();
+
+        // Instagram埋め込みを初期化（少し遅延させる）。読み込みに失敗すると記事の高さが変わるので、終わったら移動し直す
         setTimeout(() => {
-            if (window.instagramManager) {
-                window.instagramManager.initializeEmbeds();
-            } else {
-                initializeInstagramEmbeds();
-            }
+            if (window.instagramManager) window.instagramManager.initializeEmbeds().then(jump, jump);
         }, 500);
-        
+
     } catch (error) {
         console.error('ニュース読み込みエラー:', error);
-        
-        // 共通ユーティリティを使用してエラー表示
-        if (window.commonUtils) {
-            window.commonUtils.showError('お知らせの読み込み中にエラーが発生しました。', '.news-container');
-        } else {
-            const newsContainer = document.querySelector('.news-container');
-            newsContainer.innerHTML = '<p class="error-message">お知らせの読み込み中にエラーが発生しました。</p>';
-        }
+        // common-utils.js が読み込めなかったときも表示できるよう、ここでは直接書く
+        container.innerHTML = '<p class="error-message">お知らせの読み込み中にエラーが発生しました。</p>';
     }
 }
 
-// 個別のニュースカードHTMLを生成する関数
+// ホームの題名から来たとき（news.html#news-番号）は、その記事まで移動する。
+// 記事は読み込み後に作るので、ブラウザの自動の移動が効かない。
+// 文字（Webフォント）や Instagram の読み込みで上の記事の高さが変わるとずれるので、
+// その後にも移動し直せるよう関数を返す。読んでいる人が自分でスクロールし始めたら、もう動かさない。
+function jumpToLinkedArticle() {
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (!target) return () => {};
+
+    let userMoved = false;
+    const stop = () => { userMoved = true; };
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(type => window.addEventListener(type, stop, { once: true, passive: true }));
+
+    const go = () => { if (!userMoved) target.scrollIntoView(); };
+    go();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+    return go;
+}
+
+// 記事1件分のHTML
 function createNewsCard(news) {
-    // 共通ユーティリティを使用して日付をフォーマット
-    const formattedDate = window.commonUtils ? 
-        window.commonUtils.formatDate(news.created_at) : 
-        formatDate(news.created_at);
-    
-    // 共通ユーティリティを使用してHTMLエスケープ
-    const escapeFunction = window.commonUtils ? 
-        window.commonUtils.escapeHtml : 
-        escapeHtml;
-    
-    // 記事本文の処理（HTMLタグのエスケープ）
-    const safeContent = escapeFunction(news.content);
-    
-    // Instagram埋め込みコードの処理
+    const utils = window.commonUtils;
+    const esc = utils.escapeHtml;
+    const date = utils.formatDate(news.created_at);
+
+    // Instagram埋め込み
     // 貼られたHTMLはそのまま入れない（紛れ込んだスクリプトが動くため）。投稿URLから公式と同じ形に組み立て直す
     // 古い instagram-manager.js（buildEmbedHtml なし）がブラウザのキャッシュに残っている間は埋め込みを出さない
     let instagramEmbed = '';
@@ -92,7 +67,6 @@ function createNewsCard(news) {
 
         if (embedHtml) {
             const permalink = manager.getPermalink(news.instagram_embed_code);
-
             // 投稿ごとに本文の長さが違っても同じ高さで切り、下をぼかして続きはInstagramへ
             instagramEmbed = `
                 <div class="ig-preview">
@@ -103,99 +77,26 @@ function createNewsCard(news) {
                 <a href="${permalink}" class="read-more-link" target="_blank" rel="noopener">Instagramで続きを見る</a>
             `;
         } else {
-            // 無効な埋め込みコードの場合は警告を表示
             instagramEmbed = `
                 <div class="instagram-embed-error">
-                    <p>⚠️ Instagram投稿の読み込みに失敗しました</p>
+                    <p>Instagram投稿の読み込みに失敗しました</p>
                     <p class="error-detail">埋め込みコードが無効です</p>
                 </div>
             `;
         }
     }
-    
-    // 作成者情報の処理
-    const authorName = news.author ? 
-        (news.author.full_name || news.author.username) : 
-        '管理者';
-    
-    // ニュースカードのHTMLを返す
+
+    const authorName = news.author ? (news.author.full_name || news.author.username) : '管理者';
+
     return `
-        <article class="news-card">
-            <div class="news-header">
-                <h3 class="news-title">${escapeFunction(news.title)}</h3>
-                <div class="news-meta">
-                    <span class="news-date">${formattedDate}</span>
-                    <span class="news-author">投稿者: ${escapeFunction(authorName)}</span>
-                </div>
-            </div>
-            
+        <article class="news-card" id="news-${Number(news.id)}">
+            <time class="news-date num" datetime="${esc(date)}">${esc(date.replace(/-/g, '.'))}</time>
+            <h2 class="news-title">${esc(news.title)}</h2>
             <div class="news-content">
-                ${safeContent ? `<p>${safeContent}</p>` : ''}
+                ${news.content ? `<p class="news-text">${esc(news.content)}</p>` : ''}
                 ${instagramEmbed}
             </div>
+            <p class="news-author">投稿者: ${esc(authorName)}</p>
         </article>
     `;
 }
-
-// フォールバック用の関数（共通ユーティリティが読み込まれていない場合）
-function formatDate(dateString) {
-    if (window.commonUtils) {
-        return window.commonUtils.formatDate(dateString);
-    }
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return '日付不明';
-    return date.getFullYear() + '-' + 
-           String(date.getMonth() + 1).padStart(2, '0') + '-' + 
-           String(date.getDate()).padStart(2, '0');
-}
-
-function escapeHtml(text) {
-    if (window.commonUtils) {
-        return window.commonUtils.escapeHtml(text);
-    }
-    if (!text) return '';
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
-// フォールバック用のInstagram埋め込み初期化関数
-function initializeInstagramEmbeds() {
-    if (window.instagramManager) {
-        window.instagramManager.initializeEmbeds();
-    } else {
-        // 簡易版のフォールバック処理
-        console.log('Instagram埋め込み初期化開始（フォールバック）');
-        
-        const existingScripts = document.querySelectorAll('script[src*="instagram.com/embed.js"]');
-        existingScripts.forEach(script => script.remove());
-        
-        if (window.instgrm) {
-            delete window.instgrm;
-        }
-        
-        const script = document.createElement('script');
-        script.src = 'https://www.instagram.com/embed.js';
-        script.async = true;
-        script.onload = function() {
-            if (window.instgrm) {
-                try {
-                    window.instgrm.Embeds.process();
-                } catch (error) {
-                    console.error('Instagram埋め込み処理でエラー:', error);
-                }
-            }
-        };
-        document.head.appendChild(script);
-    }
-}
-
-/* 
-用語解説:
-- DOMContentLoadedイベント: HTMLの読み込みが完了した時に発生するイベント
-- APIエンドポイント: サーバーサイドでデータを提供するURL
-- JSONデータ: JavaScript Object Notationの略、データ交換形式
-- HTMLタグのエスケープ: <や>などの特殊文字を安全な形式に変換すること
-- XSS対策: Cross-Site Scriptingという攻撃手法への対策
-- バリデーション: データが正しい形式や条件を満たしているかチェックすること
-*/

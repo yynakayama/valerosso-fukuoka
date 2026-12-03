@@ -1,277 +1,45 @@
-/* インスタグラム埋め込み用スタイル */
+/* news.css - お知らせ一覧固有 */
 
-/* インスタグラム埋め込みコンテナ */
-.instagram-embed {
-    margin: 0 auto;
-    max-width: 100%;
-    overflow: hidden;
-    text-align: center;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
+/* 広い画面では2列。記事は紺の線で区切る（カードの影は使わない） */
+.news-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: clamp(40px, 5vw, 56px) clamp(28px, 4vw, 48px); align-items: start; }
+.news-container > .status-msg,
+.news-container > .error-message { grid-column: 1 / -1; border-top: 3px solid var(--navy); }
 
-/* インスタグラム埋め込み内のblockquote要素 */
-.instagram-embed blockquote {
-    margin: 0 auto;
-    max-width: 100%;
-    width: 100%;
-}
+.news-card { border-top: 3px solid var(--navy); padding-top: 18px; scroll-margin-top: 16px; }
+.news-date { display: block; font-size: .8rem; color: var(--sub); }
+.news-title { margin-top: 6px; font-weight: 800; font-size: clamp(1.25rem, 2.6vw, 1.5rem); line-height: 1.45; }
+.news-text { margin-top: 12px; white-space: pre-line; overflow-wrap: anywhere; } /* 管理画面で入れた改行をそのまま見せる */
+.news-author { margin-top: 14px; font-size: .85rem; color: var(--sub); }
 
-/* インスタグラム埋め込み内のiframe要素 */
-.instagram-embed iframe {
-    max-width: 100% !important;
-    width: 540px !important;
-    margin: 0 auto;
+/* =============================
+   Instagram投稿のプレビュー（お知らせ一覧）
+   本文の長さが投稿ごとに違っても高さを揃えるため、
+   写真と本文の書き出しまでで切り、続きはInstagramで読んでもらう
+   ============================= */
+.ig-preview {
+  container-type: inline-size; /* 下の 125cqw をこの幅基準にする */
+  width: 100%; /* フレックス内で margin:auto だと幅が0に縮むため明示する */
+  max-width: 540px; /* Instagram埋め込みの最大幅。広い表示でも幅と高さの計算が埋め込みと一致する */
+  margin: 18px 0 0;
 }
+.ig-clip {
+  position: relative;
+  /* 縦長(4:5)の写真がまるごと入り、本文が数行のぞく高さ。写真の高さは幅に比例する */
+  height: calc(125cqw + 300px);
+  overflow: hidden;
+  overflow: clip; /* hidden だとキーボード操作で隠れた部分にフォーカスが移ると中身がずれたままになる */
+}
+/* 切れ目をぼかして「続きがある」ことを見せる */
+.ig-clip::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 85%); pointer-events: none; }
+/* 埋め込みになっていないとき（読み込み失敗・無効な埋め込みコードのエラー表示）は切り詰めない
+   ※URLだけ貼られた場合も instagram-manager.js が埋め込みに組み立て直すので、こちらには来ない */
+.ig-clip:not(:has(.instagram-media)) { height: auto; }
+.ig-clip:not(:has(.instagram-media))::after { content: none; }
+/* 埋め込みコードに入っている min-width:326px で狭い列からはみ出すのを防ぐ */
+.ig-clip blockquote.instagram-media,
+.ig-clip iframe { min-width: 0 !important; }
 
-/* サイドバイサイドレイアウト用のスタイル */
-.instagram-embed.side-by-side {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 20px;
-    max-width: 1200px;
-    margin: 20px auto;
-}
-
-.instagram-embed.side-by-side .instagram-wrapper {
-    flex: 0 0 540px; /* 固定幅 */
-    max-width: 540px;
-}
-
-.instagram-embed.side-by-side .instagram-caption {
-    flex: 1;
-    margin-top: 0;
-    padding: 15px;
-    background: #f8f9fa;
-    border-radius: 8px;
-}
-
-/* レスポンシブ対応 */
-@media (max-width: 1024px) {
-    .instagram-embed.side-by-side {
-        flex-direction: column;
-    }
-    
-    .instagram-embed.side-by-side .instagram-wrapper {
-        flex: 0 0 100%;
-        max-width: 100%;
-    }
-    
-    .instagram-embed.side-by-side .instagram-caption {
-        width: 100%;
-    }
-}
-
-/* インスタグラムキャプション */
-.instagram-caption {
-    margin: 10px 0 0 0;
-    font-size: 0.9em;
-    color: #E4405F;
-    font-weight: bold;
-    font-style: italic;
-}
-
-/* 読み込み中表示 */
-.instagram-loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px;
-    background-color: #f0f0f0;
-    border-radius: 8px;
-    margin: 15px 0;
-    border: 1px dashed #dee2e6;
-}
-
-.instagram-loading span {
-    color: #6c757d;
-    font-style: italic;
-    font-size: 0.9em;
-}
-
-/* 再読み込みボタンのスタイル */
-.retry-button {
-    background-color: #0c0675;
-    color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.9em;
-    margin-top: 10px;
-    transition: background-color 0.3s ease;
-}
-
-.retry-button:hover {
-    background-color: #0a0559;
-}
-
-/* Instagram処理完了後のアニメーション */
-.instagram-embed.loaded {
-    animation: fadeInScale 0.5s ease-out;
-}
-
-@keyframes fadeInScale {
-    from {
-        opacity: 0;
-        transform: scale(0.95);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-/* スマートフォン対応 */
-@media (max-width: 480px) {
-    .instagram-embed {
-        margin: 0;
-    }
-    
-    .instagram-loading {
-        padding: 30px 15px;
-    }
-}
-
-/* お知らせ一覧のグリッド（ホームの「最新お知らせ」と同じ段組み）
-   スマホ1列 / タブレット2列 / PC3列 */
-.news-container {
-    display: grid;
-    /* minmax(0, 1fr): 長いURLなどが入っても列の幅が崩れないようにする */
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-}
-
-@media (min-width: 768px) {
-    .news-container {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (min-width: 1024px) {
-    .news-container {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-/* 読み込み中・0件・エラーの表示は段組みせず全幅で */
-.news-container > .loading,
-.news-container > .no-news,
-.news-container > .error-message {
-    grid-column: 1 / -1;
-}
-
-/* ニュースカードのスタイル */
-.news-card {
-    /* 見出し行と本文行の2行を親グリッドと共有し、同じ段のカードで見出しの高さを揃える
-       （タイトルの行数が違っても埋め込みの上端が揃う） */
-    display: grid;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    row-gap: 0;
-    background: #fff;
-    border: 1px solid #ddd; /* 薄いグレーのボーダー */
-    border-radius: 8px; /* 角を丸く */
-    padding: 20px; /* 内側に余白 */
-    overflow-wrap: anywhere; /* 長いURLもカード内で折り返す */
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* 影を追加 */
-    transition: box-shadow 0.3s ease; /* 影の変化をアニメーション */
-}
-
-.news-card:hover {
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15); /* ホバー時の影を強く */
-}
-
-/* ニュースヘッダー */
-.news-header {
-    border-bottom: 1px solid #eee; /* 下部にボーダー */
-    padding-bottom: 15px; /* 下部に余白 */
-    margin-bottom: 15px; /* 下部に余白 */
-}
-
-.news-title {
-    color: #0c0675; /* 紺色に設定 */
-    margin-bottom: 10px; /* 下部に余白 */
-    font-size: 1.2rem; /* 3列のカードに収まる大きさ */
-    line-height: 1.4; /* 行間を設定 */
-}
-
-/* ニュースメタ情報 */
-.news-meta {
-    display: flex; /* フレックスボックスレイアウト */
-    justify-content: space-between; /* 両端寄せ */
-    align-items: center; /* 縦方向の中央揃え */
-    font-size: 0.9em; /* フォントサイズを小さく */
-    color: #666; /* 文字色をグレーに */
-}
-
-.news-date {
-    font-weight: bold; /* 太字 */
-}
-
-.news-author {
-    font-style: italic; /* 斜体 */
-}
-
-/* ニュース本文 */
-.news-content {
-    line-height: 1.6; /* 行間を設定 */
-    color: #333; /* 文字色 */
-}
-
-.news-content p {
-    margin-bottom: 15px; /* 段落の下部に余白 */
-}
-
-/* エラーメッセージ用のスタイル */
-.error-message {
-    text-align: center; /* 中央揃え */
-    color: #d32f2f; /* エラー色（赤） */
-    font-weight: bold; /* 太字 */
-    padding: 20px; /* 内側に余白 */
-    background-color: #ffebee; /* 薄い赤の背景色 */
-    border: 1px solid #ffcdd2; /* 薄い赤のボーダー */
-    border-radius: 4px; /* 角を丸く */
-}
-
-/* お知らせがない場合のメッセージ */
-.no-news {
-    text-align: center; /* 中央揃え */
-    color: #666; /* グレーの文字色 */
-    font-style: italic; /* 斜体 */
-    padding: 40px 20px; /* 内側に余白 */
-}
-
-/* Instagram埋め込み強制スタイル（画像表示問題解決用） */
-.instagram-embed blockquote.instagram-media {
-    background: white;
-    border: 0;
-    border-radius: 3px;
-    box-shadow: 0 0 1px 0 rgba(0,0,0,0.5), 0 1px 10px 0 rgba(0,0,0,0.15);
-    margin: 1px auto;
-    max-width: 540px;
-    min-width: 326px;
-    padding: 0;
-    width: calc(100% - 2px);
-}
-
-/* Instagram iframe要素の強制設定 */
-.instagram-embed iframe {
-    max-width: 100%;
-    width: 100%;
-    height: auto;
-    border: none;
-    border-radius: 3px;
-}
-
-/* Instagram画像要素の強制表示 */
-.instagram-embed img {
-    max-width: 100%;
-    height: auto;
-    display: block;
-}
+/* 「Instagramで続きを見る」リンク */
+.read-more-link { display: inline-block; margin-top: 12px; font-weight: 800; text-underline-offset: 5px; }
+.instagram-embed-error { margin: 18px 0 0; padding: 14px 16px; border: 3px dotted var(--line); border-radius: 18px; font-weight: 700; }
+.instagram-embed-error .error-detail { font-size: .85em; font-weight: 400; color: var(--sub); }

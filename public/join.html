@@ -33,148 +33,124 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&family=Unbounded:wght@900&display=swap" rel="stylesheet">
     
     <link rel="icon" href="img/favicon.png" type="image/png">
     <link rel="shortcut icon" href="img/favicon.png" type="image/png">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/header.css">
-    <link rel="stylesheet" href="css/footer.css">
-    <link rel="stylesheet" href="css/pages/join.css">
+    <link rel="stylesheet" href="css/site.css?v=20261203-3"> <!-- 公開サイト共通 -->
+    <link rel="stylesheet" href="css/pages/join.css?v=20261203-2">
 </head>
 <body>
-    <header></header>
-
+    <header class="site-header"></header>
 
     <main>
-        <section class="page-title-section">
-            <h1>入団案内</h1>
+        <section class="page-head">
+            <div class="page-head-in">
+                <h1>入団案内</h1>
+            </div>
         </section>
 
-        <section class="join-info-section">
-            <h2>Valerosso Fukuokaで一緒にサッカーをしよう！</h2>
-            <p>Valerosso Fukuokaは福岡を代表するクラブを目指し、サッカーを通して「社会性」「人間性」そして好きなものへ本気で向き合う「心構え」を持ち合わせた選手育成を軸に指導していきます。</p>
+        <section class="sec">
+            <h2 class="catch"><span>Valerosso&nbsp;Fukuokaで</span><span>一緒にサッカーをしよう！</span></h2>
+            <p class="sec-intro">Valerosso&nbsp;Fukuokaは福岡を代表するクラブを目指し、サッカーを通して「社会性」「人間性」そして好きなものへ本気で向き合う「心構え」を持ち合わせた選手育成を軸に指導していきます。</p>
+            <nav class="jump" aria-label="このページの項目">
+                <ul>
+                    <li><a href="#practice-schedule">練習日時・会場</a></li>
+                    <li><a href="#fees">年会費・月会費</a></li>
+                    <li><a href="#participation-notes">参加に関する注意事項</a></li>
+                    <li><a href="#other-costs">その他の費用</a></li>
+                    <li><a href="#trial">体験受け入れ期間</a></li>
+                    <li><a href="#contact-info">お問い合わせ先</a></li>
+                </ul>
+            </nav>
+        </section>
 
-            <div class="info-item" id="practice-schedule">
-                <h3>練習日時・会場</h3>
-                <div class="schedule-info">
-                    <p>※雨天時は室内練習場または中止となる場合があります。詳細はLINEグループにてお知らせします。</p>
-                </div>
-                <div class="schedule-container">
-                    <h4>通常練習</h4>
-                    <table class="schedule-table">
-                        <thead>
-                            <tr>
-                                <th>曜日</th>
-                                <th>時間</th>
-                                <th>場所</th>
-                                <th>備考</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>火曜日</td>
-                                <td>19:00～20:30</td>
-                                <td>城島ふれあい広場<br>筑後広域公園人工芝球技場</td>
-                                <td>-</td>
-                            </tr>
-                            <tr>
-                                <td>水曜日</td>
-                                <td>19:00～20:30</td>
-                                <td>城島ふれあい広場<br>筑後広域公園人工芝球技場</td>
-                                <td>-</td>
-                            </tr>
-                            <tr>
-                                <td>金曜日</td>
-                                <td>19:00～20:30</td>
-                                <td>城島ふれあい広場<br>筑後広域公園人工芝球技場</td>
-                                <td>-</td>
-                            </tr>
-                            <tr class="gk-training">
-                                <td>月曜日</td>
-                                <td>19:00～20:30</td>
-                                <td>城島ふれあい広場<br>筑後広域公園人工芝球技場</td>
-                                <td>GKトレーニング</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    
-                    <h4>土日祝日の活動</h4>
-                    <p>土日祝日は、試合・練習・OFFのいずれかとなります。<br>詳細はチームのグループライン等でお知らせします。
-                </div>
-            </div>
+        <!-- 練習日（今日の曜日には common-loader.js が印をつける） -->
+        <section class="sec" id="practice-schedule">
+            <h2>練習日時・会場</h2>
+            <ol class="days" aria-label="1週間の練習日">
+                <li class="gk" data-day="1"><span class="d">月</span><span class="w">GK</span></li>
+                <li class="on" data-day="2"><span class="d">火</span><span class="w">練習</span></li>
+                <li class="on" data-day="3"><span class="d">水</span><span class="w">練習</span></li>
+                <li class="off" data-day="4"><span class="d">木</span><span class="w"><span aria-hidden="true">―</span><span class="visually-hidden">休み</span></span></li>
+                <li class="on" data-day="5"><span class="d">金</span><span class="w">練習</span></li>
+                <li class="wk" data-day="6"><span class="d">土</span><span class="w">※</span></li>
+                <li class="wk" data-day="0"><span class="d">日</span><span class="w">※</span></li>
+            </ol>
+            <p class="time num">19:00〜20:30</p>
+            <dl class="facts">
+                <div><dt>月曜</dt><dd>GKトレーニング</dd></div>
+                <div><dt>火・水・金</dt><dd>通常練習</dd></div>
+                <div><dt>※土日祝</dt><dd>試合・練習・OFFのいずれかとなります。<br>詳細はチームのグループライン等でお知らせします。</dd></div>
+                <div><dt>会場</dt><dd>城島ふれあい広場／筑後広域公園人工芝球技場</dd></div>
+            </dl>
+            <p class="note">※雨天時は室内練習場または中止となる場合があります。詳細はLINEグループにてお知らせします。</p>
+        </section>
 
-            <div class="info-item">
-                <h3>年会費・月会費</h3>
-                <p class="payment-note">年会費、月会費は口座振替にて引き落としです。<br>
+        <section class="sec" id="fees">
+            <h2>年会費・月会費</h2>
+            <dl class="fees">
+                <div>
+                    <dt>年会費</dt>
+                    <dd><span class="price num">22,000<small>円</small></span><span class="fee-note">（4月・10月に11,000円ずつ引き落とし）</span></dd>
+                </div>
+                <div>
+                    <dt>月会費</dt>
+                    <dd><span class="price num">11,000<small>円</small></span><span class="fee-note">※ご兄弟は二人目以降半額</span></dd>
+                </div>
+            </dl>
+            <p class="note">年会費、月会費は口座振替にて引き落としです。<br>
                 引き落とし日は当月25日ですが、銀行が休業の場合翌営業日になります。<br>
                 ※口座振替手数料は個人様負担になります。あらかじめご了承ください。</p>
-                
-                <table class="fee-table">
-                    <tr>
-                        <th>年会費</th>
-                        <td>22,000円<br><small>（4月・10月に11,000円ずつ引き落とし）</small></td>
-                    </tr>
-                    <tr>
-                        <th>月会費</th>
-                        <td>11,000円<br><small>※ご兄弟は二人目以降半額</small></td>
-                    </tr>
-                </table>
-            </div>
+        </section>
 
-            <div class="info-item" id="participation-notes">
-                <h3>参加に関する注意事項</h3>
-                <div class="notice-container">
-                    <ul>
-                        <li>大会参加には別途参加費が必要な場合があります。</li>
-                        <li>遠征を伴う大会は、交通費・宿泊費が別途必要です。</li>
-                        <li>大会日程は変更になる場合があります。最新情報はお知らせやLINEグループでご確認ください。</li>
-                        <li>各大会の詳細な日程や集合時間は、大会の1ヶ月前までにお知らせします。</li>
-                    </ul>
+        <section class="sec" id="participation-notes">
+            <h2>参加に関する注意事項</h2>
+            <ul class="notes">
+                <li>大会参加には別途参加費が必要な場合があります。</li>
+                <li>遠征を伴う大会は、交通費・宿泊費が別途必要です。</li>
+                <li>大会日程は変更になる場合があります。最新情報はお知らせやLINEグループでご確認ください。</li>
+                <li>各大会の詳細な日程や集合時間は、大会の1ヶ月前までにお知らせします。</li>
+            </ul>
+        </section>
+
+        <section class="sec" id="other-costs">
+            <h2>その他の費用</h2>
+            <dl class="facts costs">
+                <div>
+                    <dt>ウェア/移動着<br><small>（アンダーアーマー）</small></dt>
+                    <dd>総額: 96,000円<br>4月購入: 66,000円<br>10月購入: 28,500円（冬物）</dd>
                 </div>
-            </div>
+                <div><dt>遠征</dt><dd>年4～5回程度</dd></div>
+                <div><dt>バス維持費</dt><dd>月額: 3,300円</dd></div>
+            </dl>
+        </section>
 
-            <div class="info-item">
-                <h3>その他の費用</h3>
-                <h4>ウェア/移動着（アンダーアーマー）</h4>
-                <ul>
-                    <li>総額: 96,000円</li>
-                    <li>4月購入: 66,000円</li>
-                    <li>10月購入: 28,500円（冬物）</li>
-                </ul>
-                
-                <h4>遠征</h4>
-                <p>年4～5回程度</p>
-                
-                <h4>バス維持費</h4>
-                <p>月額: 3,300円</p>
-                
-            </div>
-
-            <div class="info-item">
-                <h3>体験受け入れ期間</h3>
-                <p>9月～翌年3月</p>
-                <p><strong>募集人数: 25名程度</strong><br>
-                <small>※先着順にて締め切り</small></p>
-                <p class="important-note">※練習参加の際は所属チームの承諾を得てお越しください。<br>
+        <section class="sec" id="trial">
+            <h2>体験受け入れ期間</h2>
+            <p class="period num">9月～翌年3月</p>
+            <dl class="facts">
+                <div><dt>募集人数</dt><dd>25名程度<br><small>※先着順にて締め切り</small></dd></div>
+            </dl>
+            <p class="note">※練習参加の際は所属チームの承諾を得てお越しください。<br>
                 練習参加は原則2回までとします。</p>
-            </div>
+        </section>
 
-            <div class="info-item">
-                <h3>お問い合わせ先</h3>
-                <p><strong>ValerossoFukuoka事務局</strong></p>
-                <p>TEL: 080-7227-0457（中山）<br>
-                E-MAIL: valerosso.f@gmail.com</p>
-                <a href="contact.html" class="btn-primary">お問い合わせフォームへ</a>
+        <section class="closing" id="contact-info">
+            <div class="closing-in">
+                <h2>お問い合わせ先</h2>
+                <p>ValerossoFukuoka事務局<br>
+                    TEL: <a href="tel:080-7227-0457">080-7227-0457</a>（中山）<br>
+                    E-MAIL: <a href="mailto:valerosso.f@gmail.com">valerosso.f@gmail.com</a></p>
+                <a href="contact.html" class="btn btn-ball">お問い合わせフォームへ</a>
             </div>
         </section>
     </main>
 
-    <footer></footer>
+    <footer class="site-footer"></footer>
 
-    <script src="js/common-loader.js"></script>
-    <script src="js/utils/common-utils.js"></script> <!-- 共通ユーティリティ -->
-    
+    <script src="js/common-loader.js?v=20261203-3"></script> <!-- 共通パーツ読み込み＆ナビゲーション制御 -->
+
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MDNJC53C4C"></script>
     <script src="js/analytics.js"></script>

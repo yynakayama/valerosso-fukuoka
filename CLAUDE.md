@@ -27,9 +27,11 @@ npx sequelize-cli migration:generate --name <name>   # 新規マイグレーシ�
 ### 2種類のフロントエンド
 
 - **公開サイト（`public/`）**: 素の HTML/CSS/JS。テンプレートエンジンは使わない。
-  - ヘッダー/フッターは `public/header.html` / `footer.html` を `js/common-loader.js` が fetch して各ページの空の `<header></header>` / `<footer></footer>` に差し込む。ナビのハイライトやハンバーガーメニューの初期化もここ。ナビ変更は `header.html` 1か所で済む。
+  - ヘッダー/フッターは `public/header.html` / `footer.html` を `js/common-loader.js` が fetch して各ページの空の `<header class="site-header">` / `<footer class="site-footer">` に差し込む。ナビのハイライト（aria-current）、スマホのメニュー、スクロールでのヘッダーの出し入れ、練習スケジュールの「今日」の印など、全ページで読み込み時に行う処理もここ（API取得・エスケープなどの共通関数は common-utils.js）。ナビ変更は `header.html` 1か所で済む。header.html / footer.html や CSS を変えたら、`PARTS_VERSION` と各ページの `?v=` を上げる（静的ファイルは30分キャッシュされるため）。
   - ページ別の CSS/JS は `css/pages/<page>.css` / `js/pages/<page>.js`。共通処理は `js/utils/common-utils.js`（`window.commonUtils`）。
-  - お知らせは `js/pages/news.js` / `home.js` が `/api/news` を叩いて描画。記事の `instagram_embed_code` は `js/utils/instagram-manager.js` で Instagram 埋め込みとして表示。
+  - 公開ページ共通の見た目は `css/site.css`（デザイン案H「リフティング」：白地・紺 #18296a・黄緑 #bae306、LINE Seed JP＋数字は Unbounded）。`css/style.css` は管理画面（views/admin）用で、公開ページは読み込まない。`css/header.css` / `footer.css` は公開ページでは未使用だが、管理画面の service worker（routes/admin.js の `/sw.js`）が事前キャッシュするので消さない。
+  - トップのリフティングは `js/pages/home.js`。ボールは `.stage` の範囲（文字・ボタンの下、PCでは右半分）だけを飛ぶ。
+  - お知らせは `js/pages/news.js` / `home.js` が `/api/news` を叩いて描画（ホームは最新3件の日付と題名だけ）。お知らせ一覧では記事の `instagram_embed_code` を `js/utils/instagram-manager.js` で Instagram 埋め込みとして表示。
   - 拡張子なし URL（`/team` 等）は `routes/public.js` の `serveStaticPage` が `public/<name>.html` を返す。新ページ追加時はここにルートを追加し、`public/sitemap.xml` も更新する。
 - **管理画面（`views/admin/*.ejs` + `routes/admin.js`）**: サーバーサイドレンダリング。ニュース・お問い合わせ・ユーザー管理。PWA 用の manifest / service worker / install スクリプトも `routes/admin.js` 内で動的生成している。
 

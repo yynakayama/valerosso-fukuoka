@@ -1,126 +1,33 @@
-/* public/css/pages/join.css */
+/* join.css - 入団案内固有（項目へのリンク・会費・体験受け入れ期間） */
 
-/* 入部情報セクション */
-.join-info-section {
-    max-width: 800px;
-    margin: 0 auto 40px auto; /* 中央寄せと下のマージン */
-    padding: 0 15px;
-}
+/* 冒頭の見出し：スマホでも2行に収まる大きさ（トップの締めと同じ） */
+.sec > h2.catch { font-size: clamp(1.35rem, 6.2vw, 3.3rem); line-height: 1.3; }
 
-.join-info-section h2 {
-    text-align: center;
-    margin-bottom: 25px;
-    font-size: 1.8em;
-    color: #0c0675; /* 紺色に設定 */
-}
+/* 項目へ飛ぶリンク。ヘッダーのメニューと同じ丸い形 */
+.jump ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin-top: 28px; }
+.jump a { display: block; text-decoration: none; font-weight: 700; font-size: .95rem; padding: 6px 16px; border: 2px solid var(--navy); border-radius: 999px; }
+.jump a:hover { background: var(--mist); }
+/* 飛んだ先の見出しがヘッダーに隠れないよう少し余白を取る */
+.sec[id] { scroll-margin-top: 12px; }
 
-.join-info-section > p {
-    text-align: center;
-    margin-bottom: 35px;
-    line-height: 1.6;
-}
+/* 会費：金額を大きく */
+.fees { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 4vw, 48px); margin-top: clamp(28px, 5vw, 44px); }
+.fees div { border-top: 6px solid var(--navy); padding-top: 16px; }
+.fees dt { font-weight: 800; font-size: 1.15rem; }
+.fees .price { display: block; margin-top: 6px; font-size: clamp(2.4rem, 8vw, 4.6rem); line-height: 1.05; letter-spacing: -.03em; white-space: nowrap; }
+.fees .price small { font-family: 'LINE Seed JP', sans-serif; font-weight: 800; font-size: .36em; letter-spacing: 0; margin-left: .2em; }
+.fees .fee-note { display: block; margin-top: 8px; font-weight: 700; font-size: .95rem; color: var(--sub); }
 
-/* 各情報項目 */
-.info-item {
-    background-color: #f0f0f0; /* 背景色を少し濃いグレーに */
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 25px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-}
+.costs div { grid-template-columns: 11em 1fr; }
 
-.info-item h3 {
-    font-size: 1.4em;
-    color: #0c0675; /* 紺色に設定 */
-    margin-bottom: 10px;
-    border-bottom: 2px solid #0c0675; /* 紺色に設定 */
-    padding-bottom: 5px;
-}
+/* 体験受け入れ期間 */
+.period { margin-top: clamp(24px, 4vw, 40px); font-size: clamp(2rem, 8vw, 4.6rem); line-height: 1.1; letter-spacing: -.02em; }
 
-.info-item p,
-.info-item ul {
-    margin-bottom: 10px;
-    line-height: 1.7;
-    color: #555;
-}
+.closing a:not(.btn) { color: #fff; }
 
-.info-item ul {
-    padding-left: 20px;
-    list-style: disc;
+@media (max-width: 860px) {
+  .costs div { grid-template-columns: 1fr; }
 }
-
-.info-item li {
-    margin-bottom: 8px;
+@media (max-width: 520px) {
+  .fees { grid-template-columns: 1fr; }
 }
-
-/* スケジュールテーブルのスタイル */
-.schedule-info {
-    background-color: #fff;
-    padding: 15px;
-    border-radius: 5px;
-    margin: 15px 0;
-}
-
-.schedule-container h4 {
-    font-size: 1.2em;
-    color: #333;
-    margin-top: 20px;
-    margin-bottom: 10px;
-}
-
-.schedule-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 15px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    background-color: #fff;
-}
-
-.schedule-table th,
-.schedule-table td {
-    border: 1px solid #ddd;
-    padding: 10px;
-    text-align: left;
-}
-
-.schedule-table th {
-    background-color: #0c0675;
-    color: white;
-    font-weight: bold;
-}
-
-.schedule-table tr:nth-child(even) {
-    background-color: #f9f9f9;
-}
-
-/* 注意事項リストのスタイル */
-.notice-container ul {
-    list-style-type: none;
-    padding-left: 0;
-}
-
-.notice-container li {
-    position: relative;
-    padding-left: 20px;
-    margin-bottom: 8px;
-}
-
-.notice-container li:before {
-    content: "※";
-    position: absolute;
-    left: 0;
-    color: #0c0675;
-    font-weight: bold;
-}
-
-/* ボタン(.btn-primary)のスタイルは style.css から継承されるため、
-   join.css での特別な指定は不要です。
-   もし join.html 内のボタンに個別の調整が必要な場合は、以下に追加します。
-.info-item .btn-primary {
-    display: inline-block; 
-    margin-top: 15px; 
-    padding: 10px 20px; 
-    font-size: 1em; 
-}
-*/

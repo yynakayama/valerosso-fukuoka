@@ -1,46 +1,43 @@
 // common-loader.js - 共通パーツ読み込み＆ナビゲーション制御用JavaScript
 
+// 共通パーツ（header.html / footer.html）の版。中身を変えたら上げる。
+// サーバーは静的ファイルを30分キャッシュさせるので、版を付けないと古いヘッダーが新しいページに入ることがある
+const PARTS_VERSION = '20261203-3';
+
 class CommonLoader {
     constructor() {
-        this.cache = new Map(); // キャッシュ機能※1
+        this.cache = new Map(); // 同じページ内で同じパーツを二度取りに行かない
     }
 
     /**
      * 共通パーツを読み込んで指定要素に挿入する
      * @param {string} url - 読み込むHTMLファイルのパス
-     * @param {string} targetSelector - 挿入先のCSSセレクタ※2
-     * @param {Function} callback - 読み込み完了後のコールバック関数※3
+     * @param {string} targetSelector - 挿入先のCSSセレクタ
+     * @param {Function} callback - 読み込み完了後のコールバック関数
      */
     async loadComponent(url, targetSelector, callback = null) {
         try {
-            // キャッシュから取得を試行
             let html = this.cache.get(url);
-            
+
             if (!html) {
-                // キャッシュにない場合はfetchで取得
                 const response = await fetch(url);
                 if (!response.ok) {
                     throw new Error(`Failed to load ${url}: ${response.status}`);
                 }
                 html = await response.text();
-                
-                // キャッシュに保存
                 this.cache.set(url, html);
             }
-            
-            // 指定された要素に挿入
+
             const targetElement = document.querySelector(targetSelector);
             if (targetElement) {
                 targetElement.innerHTML = html;
-                
-                // コールバック関数があれば実行
                 if (callback && typeof callback === 'function') {
                     callback();
                 }
             } else {
                 console.warn(`Target element not found: ${targetSelector}`);
             }
-            
+
         } catch (error) {
             console.error('Error loading component:', error);
         }
@@ -48,136 +45,136 @@ class CommonLoader {
 
     /**
      * ヘッダーとフッターを一括読み込み
-     * @param {string} currentPage - 現在のページ名（ナビゲーション用）
+     * @param {string} currentPage - 現在のページ名（例: team, index）
      */
     async loadHeaderAndFooter(currentPage = '') {
-        // ヘッダー読み込み
-        await this.loadComponent('header.html', 'header', () => {
-            // ヘッダー読み込み後の処理
+        await this.loadComponent(`header.html?v=${PARTS_VERSION}`, 'header', () => {
             this.initializeNavigation(currentPage);
         });
-        
-        // フッター読み込み
-        await this.loadComponent('footer.html', 'footer', () => {
-            // フッター読み込み後の処理
+
+        await this.loadComponent(`footer.html?v=${PARTS_VERSION}`, 'footer', () => {
             this.updateCopyrightYear();
         });
     }
 
     /**
-     * ナビゲーションの初期化（現在ページのハイライト）
-     * @param {string} currentPage - 現在のページ名
+     * 今いるページのリンクに aria-current を付け、スマホのメニューを使えるようにする
+     * /team と /team.html のどちらで開いても同じリンクが選ばれるよう、拡張子を外して比べる
+     * @param {string} currentPage - 現在のページ名（拡張子なし）
      */
     initializeNavigation(currentPage) {
-        if (!currentPage) return;
-        
-        // 現在のページに対応するナビゲーションリンクにcurrentクラスを追加
-        const navLinks = document.querySelectorAll('.nav-menu a');
-        navLinks.forEach(link => {
-            const href = link.getAttribute('href');
-            // より柔軟なマッチング（ファイル名のみ、パス付き、相対パスなど）
-            if (href === currentPage || 
-                href === `./${currentPage}` || 
-                href === currentPage.replace('.html', '') ||
-                href === `./${currentPage.replace('.html', '')}` ||
-                (currentPage === 'index.html' && href === 'index.html') ||
-                (currentPage === 'index.html' && href === './index.html')) {
-                link.classList.add('current');
+        document.querySelectorAll('.nav a').forEach(link => {
+            if (link.getAttribute('href').replace(/\.html$/, '') === currentPage) {
+                link.setAttribute('aria-current', 'page');
             }
         });
-        
-        // ハンバーガーメニューの機能を初期化
-        this.initializeHamburgerMenu();
+        this.initializeMenu();
     }
 
     /**
-     * ハンバーガーメニューの初期化
+     * スマホの「メニュー」ボタン（幅860px以下で表示）
      */
-    initializeHamburgerMenu() {
-        const hamburger = document.querySelector('.hamburger');
-        const navMenu = document.querySelector('.nav-menu');
-        const overlay = document.querySelector('.overlay');
-        
-        if (hamburger && navMenu && overlay) {
-            // 既存のイベントリスナーを削除（重複回避）
-            hamburger.replaceWith(hamburger.cloneNode(true));
-            overlay.replaceWith(overlay.cloneNode(true));
-            
-            // 再取得
-            const newHamburger = document.querySelector('.hamburger');
-            const newOverlay = document.querySelector('.overlay');
-            
-            // イベントリスナーを追加
-            newHamburger.addEventListener('click', () => this.toggleMenu(newHamburger, navMenu, newOverlay));
-            newOverlay.addEventListener('click', () => this.closeMenu(newHamburger, navMenu, newOverlay));
-            
-            // ナビゲーションリンククリック時にメニューを閉じる
-            const navLinks = navMenu.querySelectorAll('a');
-            navLinks.forEach(link => {
-                link.addEventListener('click', () => this.closeMenu(newHamburger, navMenu, newOverlay));
-            });
-            
-            // ウィンドウリサイズ時の処理を追加
-            window.addEventListener('resize', () => {
-                // デスクトップサイズ（768px以上）になったらメニューを閉じる
-                if (window.innerWidth >= 768) {
-                    this.closeMenu(newHamburger, navMenu, newOverlay);
-                }
-            });
-        } else {
-            console.warn('ハンバーガーメニューの要素が見つかりません:', {
-                hamburger: !!hamburger,
-                navMenu: !!navMenu, 
-                overlay: !!overlay
-            });
+    initializeMenu() {
+        const button = document.querySelector('.menu-btn');
+        const nav = document.getElementById('site-nav');
+        if (!button || !nav) {
+            console.warn('メニューの要素が見つかりません');
+            return;
         }
+
+        const setOpen = (open) => {
+            nav.classList.toggle('open', open);
+            button.setAttribute('aria-expanded', String(open));
+        };
+
+        button.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+        nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
+        // メニューの外をさわる・Escキーで閉じる
+        document.addEventListener('click', (e) => {
+            if (nav.classList.contains('open') && !nav.contains(e.target) && !button.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && nav.classList.contains('open')) {
+                setOpen(false);
+                button.focus();
+            }
+        });
+        // 画面が広くなってメニューボタンが消えたら閉じておく（タブレットを横にしたときなど）
+        const narrow = window.matchMedia('(max-width: 860px)');
+        narrow.addEventListener('change', () => setOpen(false));
     }
 
     /**
-     * メニューの開閉切り替え
+     * ヘッダーを、下にスクロールしたら隠し、上にスクロールしたら出す
+     * 次のときは隠さない: ページのいちばん上の近く／メニューを開いているとき／ヘッダー内にキーボードの選択があるとき
      */
-    toggleMenu(hamburger, navMenu, overlay) {
-        hamburger.classList.toggle('active');
-        navMenu.classList.toggle('active');
-        overlay.classList.toggle('active');
-        
-        // スクロール制御
-        if (navMenu.classList.contains('active')) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
-        }
-    }
+    autoHideHeader() {
+        const header = document.querySelector('.site-header');
+        if (!header) return;
 
-    /**
-     * メニューを閉じる
-     */
-    closeMenu(hamburger, navMenu, overlay) {
-        hamburger.classList.remove('active');
-        navMenu.classList.remove('active');
-        overlay.classList.remove('active');
-        document.body.style.overflow = '';
+        const THRESHOLD = 6; // これより小さい動きでは切り替えない（指の細かな揺れでちらつかないように）
+        let lastY = window.scrollY;
+        let ticking = false;
+
+        const update = () => {
+            ticking = false;
+            const y = window.scrollY;
+            const maxY = document.documentElement.scrollHeight - window.innerHeight;
+            if (y < 0 || y > maxY) return; // iPhone の引っぱり（上下端のバウンド）は無視
+
+            header.classList.toggle('is-scrolled', y > 0);
+            const dy = y - lastY;
+            if (Math.abs(dy) < THRESHOLD) return;
+            lastY = y;
+
+            const keepShown = y <= header.offsetHeight ||
+                header.querySelector('.nav.open') !== null ||
+                hasKeyboardFocus(header);
+            header.classList.toggle('is-hidden', dy > 0 && !keepShown);
+        };
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(update);
+            }
+        }, { passive: true });
+        // Tab キーでヘッダーのリンクに来たら出す（タップ・クリックで付いた選択では出さない）。
+        // 選ばれている間の表示は site.css（:has(:focus-visible)）がすぐ出す。ここでは外れた後も出したままにする
+        header.addEventListener('focusin', () => {
+            if (hasKeyboardFocus(header)) header.classList.remove('is-hidden');
+        });
     }
 
     /**
      * フッターの著作権年を更新
      */
     updateCopyrightYear() {
-        const copyrightElements = document.querySelectorAll('.copyright-year');
         const currentYear = new Date().getFullYear();
-        
-        copyrightElements.forEach(element => {
+        document.querySelectorAll('.copyright-year').forEach(element => {
             element.textContent = currentYear;
         });
     }
 
     /**
-     * 既存の main.js の機能も統合
-     * コピーライト年の更新を main.js から移植
+     * 練習スケジュール（.days）の今日の曜日に印をつける（ホーム・クラブ紹介・入団案内）
+     * 練習は日本時間なので、見ている端末の時間帯に関係なく日本時間の曜日を使う
      */
-    initializeCommonFeatures() {
-        // main.js の updateCopyrightYear 機能をここに統合済み
-        // 他の共通機能があれば今後ここに追加
+    markToday() {
+        const jstDay = new Date(Date.now() + 9 * 3600 * 1000).getUTCDay();
+        document.querySelectorAll('.days [data-day="' + jstDay + '"]').forEach(day => {
+            day.classList.add('today');
+        });
+    }
+}
+
+// 要素の中に、キーボード（Tab）で選ばれているものがあるか。
+// メニューボタンをタップしただけでも選択状態は残るので、:focus-visible で見分ける
+function hasKeyboardFocus(element) {
+    try {
+        return element.querySelector(':focus-visible') !== null;
+    } catch (e) {
+        return false; // :focus-visible を知らない古いブラウザ
     }
 }
 
@@ -186,9 +183,10 @@ const commonLoader = new CommonLoader();
 
 // DOMContentLoaded時に自動実行
 document.addEventListener('DOMContentLoaded', function() {
-    // ページファイル名を取得（例: index.html, contact.html）
-    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-    
-    // ヘッダーとフッターを読み込み
+    // ページ名を取得（/ → index、/team や /team.html → team）
+    const currentPage = (window.location.pathname.split('/').pop() || 'index').replace(/\.html$/, '');
+
+    commonLoader.markToday();
+    commonLoader.autoHideHeader();
     commonLoader.loadHeaderAndFooter(currentPage);
 });

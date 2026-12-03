@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ヴァレロッソ福岡 | Valerosso Fukuoka - 福岡県筑後地区のサッカークラブ</title>
   
-    <!-- Google Fonts -->
+    <!-- Google Fonts（本文: LINE Seed JP／数字: Unbounded） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&family=Unbounded:wght@900&display=swap" rel="stylesheet">
     
     <!-- SEO対策のためのメタタグ -->
     <meta name="description" content="Valerosso Fukuoka（ヴァレロッソ福岡）は、福岡県筑後地区を拠点とする中学生向けのサッカークラブです。技術向上と人間的成長を重視し、将来社会で活躍できる人材育成を目指しています。入会・見学受付中。">
@@ -84,76 +84,97 @@
     <link rel="icon" href="img/favicon.png" type="image/png">
     <link rel="shortcut icon" href="img/favicon.png" type="image/png">
     <!-- CSSファイルの読み込み -->
-    <link rel="stylesheet" href="css/style.css"> <!-- 共通スタイル -->
-    <link rel="stylesheet" href="css/header.css"> <!-- ヘッダー用スタイル -->
-    <link rel="stylesheet" href="css/footer.css"> <!-- フッター用スタイル -->
-    <link rel="stylesheet" href="css/pages/home.css"> <!-- ホームページ固有のスタイル -->
+    <link rel="stylesheet" href="css/site.css?v=20261203-3"> <!-- 公開サイト共通 -->
+    <link rel="stylesheet" href="css/pages/home.css?v=20261203-2"> <!-- ホームページ固有のスタイル -->
 </head>
 <body class="top-page">
-    <!-- ヘッダー部分 - サイトタイトルとハンバーガーメニューボタンを含む -->
-    <header></header>
-    
-    <!-- メインコンテンツエリア -->
+    <header class="site-header"></header>
+
     <main>
-        <!-- ヒーローセクション - メインビジュアルとキャッチコピー -->
-        <section class="hero-section">
-            <h1>未来の選手を育てる少年サッカークラブ</h1>
-            <p><strong><i>Valerosso Fukuoka</i></strong> は筑後地区を拠点に活動する中学生対象のサッカークラブです。技術向上はもちろん、人間的成長も大切にしています。</p>
-            <a href="team.html" class="btn-primary btn-hero">クラブを知る</a>
-        </section>
-        
-        <!-- 最新お知らせ -->
-        <section class="news-section">
-            <h2>最新お知らせ</h2>
-            <div class="news-container">
-                <!-- ニュースカードはJavaScriptで動的に生成 -->
-            </div>
-            <a href="news.html" class="btn-primary btn-news">お知らせ一覧</a>
-        </section>
-        
-        
-        <!-- コーチ紹介 -->
-        <section class="coach-section">
-            <h2>指導方針</h2>
-            <div class="coach-philosophy">
-                <p>当クラブでは、以下の3つを大切に指導を行っています。</p>
-                <div class="philosophy-points">
-                    <div class="philosophy-point">
-                        <h3>技術とチーム力で全国へ</h3>
-                        <p>一人ひとりの持つ可能性を最大限に引き出し、仲間とともに戦術を理解する力を養います。目指すは全国の舞台で輝く選手です。</p>
-                    </div>
-                    <div class="philosophy-point">
-                        <h3>心の成長を大切に</h3>
-                        <p>11人で戦うサッカーだからこそ、相手を思いやる気持ちが何より重要です。元気な挨拶から始まり、自分で考えて行動する力、そして仲間との絆を深めるコミュニケーション力を育みます。</p>
-                    </div>
-                    <div class="philosophy-point">
-                        <h3>強いカラダと強いココロ</h3>
-                        <p>選手として長く活躍するために、怪我をしにくいカラダづくりを基本から指導します。毎日のストレッチやメンタル面のサポートを通じて、どんな困難にも負けない選手を育てます。</p>
-                    </div>
+        <!-- ヒーロー：ボールをタップしてリフティング（js/pages/home.js） -->
+        <section class="hero" id="hero">
+            <div class="hero-text">
+                <h1><span>未来の選手を育てる</span><span>少年サッカークラブ</span></h1>
+                <p class="lead"><span class="nowrap">Valerosso&nbsp;Fukuoka</span> は<wbr>筑後地区を<wbr>拠点に<wbr>活動する<wbr>中学生対象の<wbr>サッカークラブです。<wbr>技術向上は<wbr>もちろん、<wbr>人間的成長も<wbr>大切に<wbr>しています。</p>
+                <div class="cta-row">
+                    <a class="btn btn-ball" href="contact.html?type=one-day-trial">体験練習に申し込む</a>
+                    <a class="btn btn-plain" href="team.html">クラブを知る</a>
                 </div>
             </div>
-            <a href="team.html" class="btn-primary btn-more">詳しく見る</a>
+            <div class="stage" id="stage">
+                <p class="hud"><span id="lift-msg" role="status"></span><span class="best">自己ベスト <b id="lift-best">0</b>回</span></p>
+                <div class="count num" id="lift-count" aria-hidden="true"><span>0</span></div>
+            </div>
+            <canvas id="lift-ball" aria-hidden="true"></canvas>
+            <span class="hint" id="lift-hint" aria-hidden="true">ボールをタップ</span>
+            <button class="kick-key" id="kick-key" type="button">ボールを蹴る</button>
         </section>
 
-        <!-- お問い合わせセクション -->
-        <section class="contact-section">
-            <h2>お問い合わせ</h2>
-            <div class="contact-content">
-                <p>Valerosso Fukuokaへの入会や見学、その他ご質問など、お気軽にお問い合わせください。</p>
-                <a href="contact.html" class="btn-primary btn-contact">お問い合わせフォーム</a>
+        <!-- 練習日（今日の曜日には common-loader.js が印をつける） -->
+        <section class="sec">
+            <h2>定期練習スケジュール</h2>
+            <ol class="days" aria-label="1週間の練習日">
+                <li class="gk" data-day="1"><span class="d">月</span><span class="w">GK</span></li>
+                <li class="on" data-day="2"><span class="d">火</span><span class="w">練習</span></li>
+                <li class="on" data-day="3"><span class="d">水</span><span class="w">練習</span></li>
+                <li class="off" data-day="4"><span class="d">木</span><span class="w"><span aria-hidden="true">―</span><span class="visually-hidden">休み</span></span></li>
+                <li class="on" data-day="5"><span class="d">金</span><span class="w">練習</span></li>
+                <li class="wk" data-day="6"><span class="d">土</span><span class="w">※</span></li>
+                <li class="wk" data-day="0"><span class="d">日</span><span class="w">※</span></li>
+            </ol>
+            <p class="time num">19:00〜20:30</p>
+            <dl class="facts">
+                <div><dt>月曜</dt><dd>GKトレーニング</dd></div>
+                <div><dt>火・水・金</dt><dd>通常練習</dd></div>
+                <div><dt>※土日祝</dt><dd>試合・練習・OFFのいずれか</dd></div>
+                <div><dt>会場</dt><dd>城島ふれあい広場／筑後広域公園人工芝球技場</dd></div>
+            </dl>
+        </section>
+
+        <!-- 最新お知らせ（js/pages/home.js が /api/news から3件表示） -->
+        <section class="sec news-section">
+            <h2>お知らせ</h2>
+            <ul class="news-list" id="latest-news">
+                <li class="status-msg">読み込み中...</li>
+            </ul>
+            <a class="more" href="news.html">お知らせをすべて見る</a>
+        </section>
+
+        <section class="sec">
+            <h2>指導方針</h2>
+            <p class="sec-intro">当クラブでは、以下の3つを大切に指導を行っています。</p>
+            <div class="pillars">
+                <article>
+                    <h3>技術とチーム力で全国へ</h3>
+                    <p>一人ひとりの持つ可能性を最大限に引き出し、仲間とともに戦術を理解する力を養います。目指すは全国の舞台で輝く選手です。</p>
+                </article>
+                <article>
+                    <h3>心の成長を大切に</h3>
+                    <p>11人で戦うサッカーだからこそ、相手を思いやる気持ちが何より重要です。元気な挨拶から始まり、自分で考えて行動する力、そして仲間との絆を深めるコミュニケーション力を育みます。</p>
+                </article>
+                <article>
+                    <h3>強いカラダと強いココロ</h3>
+                    <p>選手として長く活躍するために、怪我をしにくいカラダづくりを基本から指導します。毎日のストレッチやメンタル面のサポートを通じて、どんな困難にも負けない選手を育てます。</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="closing">
+            <div class="closing-in">
+                <h2><span>Valerosso&nbsp;Fukuokaで</span><span>一緒にサッカーをしよう！</span></h2>
+                <p>体験受け入れ期間は9月〜翌年3月。募集人数は25名程度、先着順にて締め切りです。</p>
+                <a class="btn btn-ball" href="contact.html?type=one-day-trial">体験練習に申し込む</a>
             </div>
         </section>
     </main>
 
-    <!-- フッター -->
-    <footer></footer>
-    
+    <footer class="site-footer"></footer>
+
     <!-- JavaScriptファイルの読み込み -->
-    <script src="js/common-loader.js"></script> <!-- 共通パーツ読み込み＆ナビゲーション制御用JavaScript -->
+    <script src="js/common-loader.js?v=20261203-3"></script> <!-- 共通パーツ読み込み＆ナビゲーション制御 -->
     <script src="js/utils/common-utils.js"></script> <!-- 共通ユーティリティ -->
-    <script src="js/utils/instagram-manager.js?v=20261128"></script> <!-- Instagram埋め込み管理 -->
-    <script src="js/pages/home.js?v=20261128-2"></script> <!-- ホームページ固有のJavaScript -->
-    
+    <script src="js/pages/home.js?v=20261203-2"></script> <!-- お知らせ表示とリフティング -->
+
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MDNJC53C4C"></script>
     <script src="js/analytics.js"></script>
