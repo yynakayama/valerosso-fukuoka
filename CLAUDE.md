@@ -31,6 +31,7 @@ npx sequelize-cli migration:generate --name <name>   # 新規マイグレーシ�
   - ページ別の CSS/JS は `css/pages/<page>.css` / `js/pages/<page>.js`。共通処理は `js/utils/common-utils.js`（`window.commonUtils`）。
   - 公開ページ共通の見た目は `css/site.css`（デザイン案H「リフティング」：白地・紺 #18296a・黄緑 #bae306、LINE Seed JP＋数字は Unbounded）。`css/style.css` は管理画面（views/admin）用で、公開ページは読み込まない。`css/header.css` / `footer.css` は公開ページでは未使用だが、管理画面の service worker（routes/admin.js の `/sw.js`）が事前キャッシュするので消さない。
   - トップのリフティングは `js/pages/home.js`。ボールは `.stage` の範囲（文字・ボタンの下、PCでは右半分）だけを飛ぶ。
+  - 各ページのボール（`.ball`、模様は `img/ball.svg`）と練習日の丸は `js/ball-play.js` でさわると動く（全ページで読み込む）。「視差効果を減らす」設定では動かさない。お問い合わせの送信完了は `js/pages/contact.js` の `showSent()`（ボールがゴールに入るダイアログ）。
   - お知らせは `js/pages/news.js` / `home.js` が `/api/news` を叩いて描画（ホームは最新3件の日付と題名だけ）。お知らせ一覧では記事の `instagram_embed_code` を `js/utils/instagram-manager.js` で Instagram 埋め込みとして表示。
   - 拡張子なし URL（`/team` 等）は `routes/public.js` の `serveStaticPage` が `public/<name>.html` を返す。新ページ追加時はここにルートを追加し、`public/sitemap.xml` も更新する。
 - **管理画面（`views/admin/*.ejs` + `routes/admin.js`）**: サーバーサイドレンダリング。ニュース・お問い合わせ・ユーザー管理。PWA 用の manifest / service worker / install スクリプトも `routes/admin.js` 内で動的生成している。

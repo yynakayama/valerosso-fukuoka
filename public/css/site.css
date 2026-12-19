@@ -50,12 +50,16 @@ h1, h2, h3, .sec-intro, .page-head p, .closing p { word-break: auto-phrase; }
 .btn-ball { background: var(--lime); }
 .btn-plain { background: var(--paper); }
 
+/* ---------- ボール：さわると跳ねる（動きは js/ball-play.js）。置き場所と大きさは各セクションで決める ---------- */
+.ball { position: absolute; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--navy); background: var(--lime) url(../img/ball.svg) center / 100% border-box; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ball::after { content: ''; position: absolute; inset: -14px; border-radius: 50%; } /* 指でも当てやすいよう、さわれる範囲を広げる */
+
 /* ---------- 下層ページの見出し：題名の下の地面に、ボールがひとつ乗っている ---------- */
 .page-head { position: relative; border-bottom: 8px solid var(--navy); }
 .page-head-in { max-width: 1120px; margin: 0 auto; padding: clamp(28px, 6vw, 72px) var(--gutter) clamp(64px, 8vw, 88px); }
 .page-head h1 { font-weight: 800; font-size: clamp(2.3rem, 9vw, 4.7rem); line-height: 1.2; }
 .page-head p { margin-top: 14px; font-weight: 700; font-size: clamp(1rem, 2.4vw, 1.15rem); line-height: 1.7; max-width: 40em; }
-.page-head::after { content: ''; position: absolute; right: clamp(28px, 14vw, 220px); bottom: 0; width: clamp(40px, 6vw, 56px); aspect-ratio: 1; border-radius: 50%; background: var(--lime); border: 3px solid var(--navy); }
+.page-head .ball { right: clamp(28px, 14vw, 220px); bottom: 0; width: clamp(40px, 6vw, 56px); }
 
 /* ---------- セクション ---------- */
 .sec { max-width: 1120px; margin: 0 auto; padding: clamp(64px, 10vw, 120px) var(--gutter) 0; }
@@ -68,7 +72,7 @@ main > .sec:last-child { padding-bottom: clamp(72px, 10vw, 120px); }
 
 /* 練習日：1週間をボール7個で。今日の曜日には common-loader.js が印をつける */
 .days { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(6px, 1.6vw, 20px); margin-top: clamp(40px, 6vw, 60px); }
-.days li { position: relative; text-align: center; }
+.days li { position: relative; text-align: center; -webkit-user-select: none; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .days .d { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font-weight: 800; font-size: clamp(1.15rem, 4.4vw, 3rem); line-height: 1; border: 3px solid transparent; }
 .days .on .d { background: var(--lime); border-color: var(--navy); }
 .days .gk .d { background: var(--navy); color: var(--lime); }
@@ -76,7 +80,7 @@ main > .sec:last-child { padding-bottom: clamp(72px, 10vw, 120px); }
 .days .wk .d { border-color: var(--navy); }
 .days .w { display: block; margin-top: 8px; font-weight: 800; font-size: clamp(.72rem, 1.9vw, 1rem); line-height: 1.3; }
 .days .off .w { color: #6f79a3; }
-.days .today::before { content: '今日'; position: absolute; left: 50%; top: -1.9em; transform: translateX(-50%); font-weight: 800; font-size: clamp(.7rem, 1.7vw, .9rem); line-height: 1; white-space: nowrap; color: #fff; background: var(--navy); padding: 4px 8px; border-radius: 999px; }
+.days .today::before { content: '今日'; position: absolute; left: 50%; top: -1.9em; transform: translateX(-50%); font-weight: 800; font-size: clamp(.7rem, 1.7vw, .9rem); line-height: 1; white-space: nowrap; color: #fff; background: var(--navy); padding: 4px 8px; border-radius: 999px; box-shadow: 0 0 0 2px var(--paper); /* 跳ねて見出しに重なったときの縁取り */ }
 .time { margin-top: clamp(28px, 5vw, 48px); font-size: clamp(2.1rem, 10.4vw, 7rem); line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
 .time small { font-family: 'LINE Seed JP', sans-serif; font-size: .28em; letter-spacing: 0; margin-left: .4em; }
 
@@ -95,22 +99,23 @@ main > .sec:last-child { padding-bottom: clamp(72px, 10vw, 120px); }
 /* 指導方針：地面の線にボールがひとつずつ乗っている */
 .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 48px); margin-top: clamp(64px, 8vw, 84px); }
 .pillars article { position: relative; border-top: 6px solid var(--navy); padding-top: 22px; }
-.pillars article::before { content: ''; position: absolute; top: -42px; width: 36px; height: 36px; border-radius: 50%; background: var(--lime); border: 3px solid var(--navy); }
-.pillars article:nth-child(1)::before { left: 4%; }
-.pillars article:nth-child(2)::before { left: 44%; }
-.pillars article:nth-child(3)::before { left: 82%; }
+.pillars .ball { top: -42px; width: 36px; }
+.pillars article:nth-child(1) .ball { left: 4%; }
+.pillars article:nth-child(2) .ball { left: 44%; }
+.pillars article:nth-child(3) .ball { left: 82%; }
 .pillars h3 { font-weight: 800; font-size: clamp(1.35rem, 2.3vw, 1.65rem); line-height: 1.4; }
 .pillars p { margin-top: 10px; font-size: 1rem; }
 
 /* 紺の締め */
-.closing { position: relative; overflow: hidden; margin-top: clamp(72px, 10vw, 130px); padding: clamp(60px, 9vw, 110px) clamp(18px, 5vw, 64px) clamp(70px, 10vw, 120px); background: var(--navy); color: #fff; }
+/* overflow: hidden だと .closing 自体がスクロールの基準になり、下の animation-timeline: view() が進まないので clip にする（hidden は未対応ブラウザ用） */
+.closing { position: relative; overflow: hidden; overflow: clip; margin-top: clamp(72px, 10vw, 130px); padding: clamp(60px, 9vw, 110px) clamp(18px, 5vw, 64px) clamp(70px, 10vw, 120px); background: var(--navy); color: #fff; }
 .closing-in { position: relative; z-index: 1; max-width: 1024px; margin: 0 auto; }
 .closing h2 { font-weight: 800; font-size: clamp(1.35rem, 6.4vw, 3.6rem); line-height: 1.3; }
 .closing h2 span { display: inline-block; }
 .closing p { margin-top: 16px; font-weight: 700; font-size: 1.05rem; max-width: 32em; }
 .closing .btn { margin-top: 26px; border-color: var(--lime); color: var(--navy); }
 .closing :focus-visible { outline-color: var(--lime); }
-.closing::after { content: ''; position: absolute; right: -70px; bottom: -110px; width: clamp(220px, 34vw, 420px); aspect-ratio: 1; border-radius: 50%; background: var(--lime); }
+.closing .ball { right: -70px; bottom: -110px; width: clamp(220px, 34vw, 420px); border: 8px solid var(--lime); }
 
 /* お知らせ・読み込みの状態表示（ホーム・お知らせ一覧で共通） */
 .status-msg { padding: 28px 2px; font-weight: 700; color: var(--sub); }
@@ -136,6 +141,21 @@ main > .sec:last-child { padding-bottom: clamp(72px, 10vw, 120px); }
   .pillars { grid-template-columns: 1fr; gap: 72px; }
   .facts div { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* ページを開くと、見出しのボールが左から地面を転がってきて止まる。
+   回転は「転がる距離 100vw ÷ 半径」に合わせてある（半径は画面の幅で 20px〜28px に変わる） */
+@media (prefers-reduced-motion: no-preference) {
+  .ball, .days li:not(.off) { cursor: pointer; }
+  .page-head .ball { --spin: -1120deg; animation: roll-in 1.5s cubic-bezier(0.16, 0.7, 0.3, 1) backwards; }
+  @media (min-width: 620px) { .page-head .ball { --spin: -1900deg; } }
+  @media (min-width: 1100px) { .page-head .ball { --spin: -2620deg; } }
+  @media (min-width: 1600px) { .page-head .ball { --spin: -3900deg; } }
+  /* 締めの大きなボールは、スクロールに合わせて右から転がってくる（未対応のブラウザでは止まったまま） */
+  @supports (animation-timeline: view()) {
+    .closing .ball { --from: 45%; --spin: 52deg; animation: roll-in linear backwards; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes roll-in { from { translate: var(--from, -100vw) 0; rotate: var(--spin); } }
 
 @media (prefers-reduced-motion: reduce) {
   .site-header { transition: none; }

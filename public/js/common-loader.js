@@ -2,7 +2,7 @@
 
 // 共通パーツ（header.html / footer.html）の版。中身を変えたら上げる。
 // サーバーは静的ファイルを30分キャッシュさせるので、版を付けないと古いヘッダーが新しいページに入ることがある
-const PARTS_VERSION = '20261203-3';
+const PARTS_VERSION = '20261219-3';
 
 class CommonLoader {
     constructor() {

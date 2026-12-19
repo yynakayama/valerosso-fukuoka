@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const playerInfoFields = document.getElementById('player-info');
     const mediaInfoFields = document.getElementById('media-info');
     const contactForm = document.getElementById('contact-form');
+    const submitButton = contactForm.querySelector('button[type="submit"]');
     
     // 共通ユーティリティを使用して著作権年を更新
     if (window.commonUtils) {
@@ -55,6 +56,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // バリデーションを実行
         if (validateForm()) {
+            submitButton.disabled = true; // 二度押しで同じ内容が2件送られないように
             try {
                 // フォームデータの収集
                 const formData = {
@@ -91,14 +93,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 if (response.ok) {
                     // 成功時の処理
-                    alert('お問い合わせありがとうございます。担当者より折り返しご連絡いたします。');
-                    
                     // フォームをリセット
                     contactForm.reset();
                     
                     // 条件付きフィールドを非表示に
                     playerInfoFields.classList.add('hidden');
                     mediaInfoFields.classList.add('hidden');
+
+                    showSent();
                 } else {
                     // **修正点：サーバーからの具体的なエラーメッセージを表示**
                     // HTTPステータスコード別の処理
@@ -119,10 +121,78 @@ document.addEventListener('DOMContentLoaded', function() {
             } catch (error) {
                 console.error('Error submitting form:', error);
                 alert('申し訳ありません。送信に失敗しました。しばらく経ってから再度お試しください。');
+            } finally {
+                submitButton.disabled = false;
             }
         }
     });
     
+    /**
+     * 送信できたことを知らせる。文章はすぐに出し、その上でボールがゴールに入る
+     */
+    function showSent() {
+        const dialog = document.getElementById('sent-dialog');
+        if (!dialog || typeof dialog.showModal !== 'function') {
+            // <dialog> に対応していない古いブラウザ
+            alert('お問い合わせありがとうございます。担当者より折り返しご連絡いたします。');
+            return;
+        }
+        const net = dialog.querySelector('.net');
+        const ball = dialog.querySelector('.ball');
+        drawNet(net, 0);
+        dialog.showModal();
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !ball.animate) return; // ゴールに入った状態のまま
+
+        // 手前から飛んできて（だんだん小さくなる）ネットに当たり、下へ落ちる
+        const size = ball.offsetWidth;
+        const FLIGHT = 520, FALL = 620, START = 250;
+        ball.animate([
+            { transform: `translate(${-size * 4.2}px, ${size * 5}px) scale(3.4) rotate(-620deg)`, easing: 'cubic-bezier(0.2, 0.6, 0.5, 1)' },
+            { transform: `translate(0, ${-size * 1.7}px) scale(0.9) rotate(0deg)`, offset: FLIGHT / (FLIGHT + FALL), easing: 'cubic-bezier(0.4, 0, 0.8, 0.5)' },
+            { transform: 'translate(0, 0) scale(1)', offset: 0.78, easing: 'ease-out' },
+            { transform: `translate(0, ${-size * 0.28}px)`, offset: 0.89, easing: 'ease-in' },
+            { transform: 'none' }
+        ], { duration: FLIGHT + FALL, delay: START, fill: 'backwards' });
+
+        // ネットはボールが当たった所からふくらみ、揺れながら元に戻る
+        const start = performance.now() + START + FLIGHT - 40;
+        requestAnimationFrame(function shake(now) {
+            const t = (now - start) / 1000;
+            if (t < 1.4 && dialog.open) {
+                drawNet(net, t < 0 ? 0 : Math.exp(-3.2 * t) * Math.sin(t * 15) * 26);
+                requestAnimationFrame(shake);
+            } else {
+                drawNet(net, 0);
+            }
+        });
+    }
+
+    /**
+     * ゴールネットを描く（SVG の座標は contact.html の viewBox 320×170）
+     * @param {SVGElement} net - 線を入れる <g>
+     * @param {number} push - ボールが当たった所のふくらみの大きさ（0 で平ら）
+     */
+    function drawNet(net, push) {
+        const LEFT = 30, RIGHT = 290, TOP = 20, BOTTOM = 166, STEP = 20;
+        const HIT_X = 216, HIT_Y = 100;
+        const point = (x, y) => {
+            const dx = x - HIT_X, dy = y - HIT_Y;
+            const near = Math.exp(-(dx * dx + dy * dy) / 3200);
+            const edge = Math.min(1, (x - LEFT) / STEP, (RIGHT - x) / STEP, (y - TOP) / STEP); // 枠に結んだ所は動かない
+            const k = near * edge * push / 40;
+            return `${(x + dx * k).toFixed(1)} ${(y + dy * k - near * edge * push * 0.35).toFixed(1)}`;
+        };
+        let d = '';
+        for (let x = LEFT + STEP; x < RIGHT; x += STEP) {
+            for (let y = TOP; y < BOTTOM; y += 10) d += (y === TOP ? 'M' : 'L') + point(x, y);
+            d += 'L' + point(x, BOTTOM);
+        }
+        for (let y = TOP + STEP; y < BOTTOM; y += STEP) {
+            for (let x = LEFT; x <= RIGHT; x += 10) d += (x === LEFT ? 'M' : 'L') + point(x, y);
+        }
+        net.innerHTML = `<path d="${d}"/>`;
+    }
+
     /**
      * フォーム内の特定の親要素内の必須フィールドのrequired属性を設定する関数
      * @param {HTMLElement} parentElement - 親要素

@@ -49,6 +49,24 @@
 .modal p { margin-top: 6px; font-size: .95rem; }
 .close-modal { position: sticky; top: 0; float: right; font: inherit; font-weight: 800; color: #fff; background: var(--navy); border: 0; border-radius: 999px; padding: 5px 16px; cursor: pointer; }
 
+/* 送信できたときの画面：ゴールとボール。線の上がゴールライン */
+.sent { width: min(460px, calc(100% - 28px)); text-align: center; }
+.sent:not([open]) { display: none; } /* <dialog> を知らない古いブラウザで、送る前から見えてしまわないように */
+.sent-in { overflow: hidden; padding: 28px clamp(16px, 4vw, 32px) 30px; } /* 飛んでくるボールはここで切る。画面が低いときのスクロールは .sent がする */
+.goal { position: relative; width: min(320px, 100%); margin: 0 auto; border-bottom: 6px solid var(--navy); }
+.goal svg { display: block; width: 100%; overflow: visible; }
+.goal .net path { fill: none; stroke: #9aa5cc; stroke-width: 1.6; }
+.goal .posts { fill: none; stroke: var(--navy); stroke-width: 9; stroke-linejoin: round; }
+.goal .ball { left: 60%; bottom: 0; width: 15%; }
+.modal #sent-message { margin: 22px 0 20px; font-weight: 700; font-size: 1.05rem; }
+#sent-message span { display: inline-block; }
+@media (max-height: 520px) { /* スマホの横向き：ゴールを小さくして1画面に収める */
+  .sent { max-height: calc(100vh - 16px); }
+  .sent-in { padding-block: 16px; }
+  .goal { width: 150px; }
+  .modal #sent-message { margin: 12px 0; }
+}
+
 @media (max-width: 520px) {
   .contact-methods { grid-template-columns: 1fr; }
 }
