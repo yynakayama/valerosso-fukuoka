@@ -39,9 +39,11 @@
     <!-- Faviconの設定 -->
     <link rel="icon" href="img/favicon.png" type="image/png">
     <link rel="shortcut icon" href="img/favicon.png" type="image/png">
+    <!-- 投稿の表示に使う Instagram のスクリプトを先に取りに行く（読み込みは instagram-manager.js） -->
+    <link rel="preload" as="script" href="https://www.instagram.com/embed.js">
     <!-- CSSファイルの読み込み -->
     <link rel="stylesheet" href="css/site.css?v=20261219-3"> <!-- 公開サイト共通 -->
-    <link rel="stylesheet" href="css/pages/news.css?v=20261203-2"> <!-- お知らせページ固有のスタイル -->
+    <link rel="stylesheet" href="css/pages/news.css?v=20261219-4"> <!-- お知らせページ固有のスタイル -->
 </head>
 <body>
     <header class="site-header"></header>
@@ -57,9 +59,16 @@
 
         <!-- 記事一覧（js/pages/news.js が /api/news から作る） -->
         <section class="sec">
-            <div class="news-container">
-                <p class="status-msg loading">読み込み中...</p>
+            <!-- 最初の投稿がそろうまでの画面。読み込みが進むとボールがコーンを越え、そろうとゴールに入る（js/pages/news.js） -->
+            <div class="news-wait" role="status">
+                <div class="pitch" aria-hidden="true">
+                    <span class="cone"></span><span class="cone"></span><span class="cone"></span>
+                    <span class="ball"></span>
+                    <svg class="side-goal" viewBox="0 0 100 100"><path class="net" d="M5 24H51M5 43H62M5 62H73M5 81H84M17 5L35 100M28 5L65 100M40 5L95 100"/><path class="posts" d="M5 100V5H40"/></svg>
+                </div>
+                <p>お知らせを読み込み中</p>
             </div>
+            <div class="news-container is-waiting"></div>
         </section>
     </main>
 
@@ -70,7 +79,7 @@
     <script src="js/ball-play.js?v=20261219-3"></script> <!-- さわると動くボール -->
     <script src="js/utils/common-utils.js"></script> <!-- 共通ユーティリティ -->
     <script src="js/utils/instagram-manager.js?v=20261128"></script> <!-- Instagram埋め込み管理 -->
-    <script src="js/pages/news.js?v=20261203-2"></script> <!-- お知らせページ固有のJavaScript -->
+    <script src="js/pages/news.js?v=20261219-4"></script> <!-- お知らせページ固有のJavaScript -->
 
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MDNJC53C4C"></script>

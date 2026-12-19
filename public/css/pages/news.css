@@ -1,5 +1,26 @@
 /* news.css - お知らせ一覧固有 */
 
+/* =============================
+   読み込み中の画面：ボールがコーンを越えてゴールへ向かう（動きは js/pages/news.js）
+   ============================= */
+.news-wait[hidden] { display: none; }
+.news-wait p { margin-top: 16px; font-weight: 800; font-size: clamp(1.05rem, 2.4vw, 1.25rem); }
+.pitch { --size: clamp(36px, 5vw, 52px); --goal: clamp(92px, 14vw, 150px); position: relative; height: calc(var(--goal) + 40px); border-bottom: 6px solid var(--navy); }
+/* ゴールの手前を4つに分け、境目にコーン、最初の区画の真ん中にボールを置く（news.js の stationX と同じ割り方） */
+.pitch .ball { left: calc((100% - var(--goal)) / 8 - var(--size) / 2); bottom: 0; width: var(--size); }
+.cone { position: absolute; bottom: 0; width: 20px; height: 22px; margin-left: -10px; background: linear-gradient(var(--navy) 0 42%, var(--paper) 42% 64%, var(--navy) 64%); clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%); }
+.cone:nth-child(1) { left: calc((100% - var(--goal)) * .25); }
+.cone:nth-child(2) { left: calc((100% - var(--goal)) * .5); }
+.cone:nth-child(3) { left: calc((100% - var(--goal)) * .75); }
+.side-goal { position: absolute; right: 0; bottom: 0; width: var(--goal); height: var(--goal); overflow: visible; pointer-events: none; }
+.side-goal .net { fill: none; stroke: #9aa5cc; stroke-width: 1.6; }
+.side-goal .posts { fill: none; stroke: var(--navy); stroke-width: 6; stroke-linejoin: round; }
+
+/* そろうまで一覧は見せない。display: none だと Instagram が投稿の幅と高さを計算できないので、幅は残して隠す */
+.news-container.is-waiting { height: 0; overflow: hidden; overflow: clip; visibility: hidden; }
+.news-container:not(.is-waiting) { animation: list-in 400ms ease-in-out; }
+@keyframes list-in { from { opacity: 0; } }
+
 /* 広い画面では2列。記事は紺の線で区切る（カードの影は使わない） */
 .news-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: clamp(40px, 5vw, 56px) clamp(28px, 4vw, 48px); align-items: start; }
 .news-container > .status-msg,
@@ -17,6 +38,7 @@
    写真と本文の書き出しまでで切り、続きはInstagramで読んでもらう
    ============================= */
 .ig-preview {
+  position: relative; /* 下の .ig-wait を重ねる基準 */
   container-type: inline-size; /* 下の 125cqw をこの幅基準にする */
   width: 100%; /* フレックス内で margin:auto だと幅が0に縮むため明示する */
   max-width: 540px; /* Instagram埋め込みの最大幅。広い表示でも幅と高さの計算が埋め込みと一致する */
@@ -38,6 +60,20 @@
 /* 埋め込みコードに入っている min-width:326px で狭い列からはみ出すのを防ぐ */
 .ig-clip blockquote.instagram-media,
 .ig-clip iframe { min-width: 0 !important; }
+
+/* 投稿が表示されるまで上にかぶせる面。その間は「続きを見る」も出さない（場所は取っておき、出たときにずれないようにする） */
+.ig-wait { position: absolute; inset: 0; z-index: 1; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; font-weight: 800; background: var(--mist); }
+.ig-wait .ball { position: relative; width: 44px; cursor: default; }
+.ig-preview:not(.is-loading) .ig-wait { opacity: 0; visibility: hidden; transition: opacity 250ms ease-in-out, visibility 0s 250ms; }
+.ig-preview.is-loading:not(.is-late) + .read-more-link { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .ig-preview.is-loading:not(.is-late) .ig-wait .ball { animation: ig-bounce 380ms cubic-bezier(0.333, 0.667, 0.667, 1) infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .news-container:not(.is-waiting) { animation: none; }
+  .ig-preview:not(.is-loading) .ig-wait { transition: none; }
+}
+@keyframes ig-bounce { to { translate: 0 -48px; } }
 
 /* 「Instagramで続きを見る」リンク */
 .read-more-link { display: inline-block; margin-top: 12px; font-weight: 800; text-underline-offset: 5px; }
